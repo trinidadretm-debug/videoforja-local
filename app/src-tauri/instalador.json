@@ -1,0 +1,32 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "shortDescription": "Genera y edita videos con sonido en tu equipo",
+    "resources": {
+      "../../instalador/carga/": ""
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Spanish"
+        ],
+        "compression": "lzma",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "icons/instalador.bmp",
+        "installerHooks": "../../instalador/ganchos.nsh",
+        "customLanguageFiles": {
+          "Spanish": "../../instalador/textos.nsh"
+        }
+      }
+    }
+  }
+}

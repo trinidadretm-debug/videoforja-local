@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+@theme {
+  --color-fondo: #15181c;
+  --color-panel: #1b1f24;
+  --color-alto: #23282e;
+  --color-hueco: #0d0f12;
+  --color-carril: #343a42;
+  --color-texto: #e9ecef;
+  --color-suave: #b4bcc5;
+  --color-borde: #68727d;
+  --color-ambar: #f5b942;
+  --color-sobre-ambar: #1b1400;
+  --color-azul: #7fc1e8;
+  --color-bien: #8fd6a8;
+  --color-mal: #ff9d8f;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-fondo text-texto font-sans text-[15px] leading-[1.45];
+  }
+  button:not(:disabled),
+  summary,
+  select,
+  label:has(input[type="radio"], input[type="checkbox"]) {
+    cursor: pointer;
+  }
+  :focus-visible,
+  label:has(input.sr-only:focus-visible) {
+    outline: 2px solid var(--color-ambar);
+    outline-offset: 2px;
+  }
+  input[type="range"] {
+    accent-color: var(--color-ambar);
+  }
+}
+
+@utility boton {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-borde px-4 text-center font-semibold hover:bg-alto disabled:cursor-not-allowed disabled:border-carril disabled:text-suave disabled:hover:bg-transparent;
+}
+@utility boton-principal {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-ambar px-5 font-bold text-sobre-ambar hover:bg-[#ffcb63] disabled:cursor-not-allowed disabled:bg-carril disabled:text-suave;
+}
+@utility boton-texto {
+  @apply inline-flex min-h-11 items-center px-3 underline underline-offset-3 hover:text-ambar;
+}
+@utility campo {
+  @apply w-full rounded-[10px] border border-borde bg-panel px-3 py-2.5 font-normal text-texto placeholder:text-suave;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

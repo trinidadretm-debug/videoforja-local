@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "nodos": [
+    {
+      "nombre": "kandinsky6",
+      "repo": "https://github.com/kandinskylab/kandinsky-6",
+      "commit": "81d7c7de66298b6026479a257e1e5ea53cc85c92",
+      "subcarpeta": "comfyui",
+      "licencia": "MIT"
+    }
+  ],
+  "archivos": [
+    {
+      "nombre": "FFmpeg 9.1 GPL",
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-26-12-40/ffmpeg-n9.1-63-g97bfcd7fe3-win64-gpl-9.1.zip",
+      "destino": "motor/descargas/ffmpeg.zip",
+      "bytes": 205920010,
+      "sha256": "7e1ea55ff8ced00c428392bc59fd25b3cfa75758f71a9dcc957048afdb986415",
+      "licencia": "GPL-3.0"
+    },
+    {
+      "nombre": "ComfyUI portable 0.50.0",
+      "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.50.0/ComfyUI_windows_portable_nvidia.7z",
+      "destino": "motor/descargas/comfyui.7z",
+      "bytes": 1970315900,
+      "sha256": "ee186ed7678eba4ce4afde6c1d4c0ff8eff708043fa7bf926c2bdb28e7b59f1d",
+      "licencia": "GPL-3.0"
+    },
+    {
+      "nombre": "BigVGAN, configuracion",
+      "url": "https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x/resolve/95a9d1dcb12906c03edd938d77b9333d6ded7dfb/config.json",
+      "destino": "modelos/audio_vae/bigvgan_vocoder/config.json",
+      "bytes": 1403,
+      "sha256": "65b7f487bfaf15256056a75f6667ef5f640214c981922a111927873705ea4ddb",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "CLIP-L",
+      "url": "https://huggingface.co/Comfy-Org/HunyuanVideo_repackaged/resolve/533a43813f01517d9e624f9e824a85bb94094120/split_files/text_encoders/clip_l.safetensors",
+      "destino": "modelos/text_encoders/clip_l.safetensors",
+      "bytes": 246144152,
+      "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "BigVGAN v2",
+      "url": "https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x/resolve/95a9d1dcb12906c03edd938d77b9333d6ded7dfb/bigvgan_generator.pt",
+      "destino": "modelos/audio_vae/bigvgan_vocoder/bigvgan_generator.pt",
+      "bytes": 489041291,
+      "sha256": "d9fe7ec6bd0b44ed9d66973d5012d8181c1570b01e5c72df51973e241dccd357",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "VAE de video HunyuanVideo",
+      "url": "https://huggingface.co/Comfy-Org/HunyuanVideo_repackaged/resolve/533a43813f01517d9e624f9e824a85bb94094120/split_files/vae/hunyuan_video_vae_bf16.safetensors",
+      "destino": "modelos/vae/hunyuan_video_vae_bf16.safetensors",
+      "bytes": 492984198,
+      "sha256": "e8f8553275406d84ccf22e7a47601650d8f98bdb8aa9ccfdd6506b57a9701aed",
+      "licencia": "Tencent Hunyuan Community: excluye UE, Reino Unido y Corea del Sur"
+    },
+    {
+      "nombre": "VAE de audio MMAudio",
+      "url": "https://huggingface.co/hkchengrex/MMAudio/resolve/eb13a1a98fdbec91753775c57b074ccdfc60587c/ext_weights/v1-44.pth",
+      "destino": "modelos/audio_vae/v1-44.pth",
+      "bytes": 1221942998,
+      "sha256": "ab6cc15dc31947675f75c950c41f4dcfd0d6d1817555ac871f809ec388e4651a",
+      "licencia": "CC BY-NC 4.0: solo uso no comercial"
+    },
+    {
+      "nombre": "Kandinsky 6.0 Lite destilado",
+      "url": "https://huggingface.co/kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers/resolve/4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81/transformer/diffusion_pytorch_model.safetensors",
+      "destino": "modelos/diffusion_models/kandinsky6_lite_distill_5s.safetensors",
+      "bytes": 6381599096,
+      "sha256": "b1b52668561d9138d93bb4da13c9999e615bf569be9f8cf65732d54652447f53",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "Qwen2.5-VL 7B fp8",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "destino": "modelos/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "bytes": 9384670680,
+      "sha256": "cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4",
+      "licencia": "Apache-2.0"
+    }
+  ]
+}

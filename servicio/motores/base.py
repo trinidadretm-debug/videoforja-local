@@ -1,0 +1,79 @@
+"""Interfaz común de los modelos de video."""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+Avisar = Callable[..., None]  # avisar(etapa, paso=None, de=None)
+
+
+@dataclass(frozen=True)
+class Peticion:
+    ve: str
+    oye: str
+    ancho: int
+    alto: int
+    fotogramas: int
+    semilla: int
+    imagen: Path | None = None
+
+
+@dataclass
+class Generado:
+    archivo: Path
+    tiempos: dict[str, float] = field(default_factory=dict)
+
+
+class VideoEngine(ABC):
+    id: str
+    nombre: str
+    fps: float
+    fotogramas_por_clip: int
+    vram_libre_mib: int = 0  # con menos VRAM libre al empezar, se avisa de que irá lento
+    con_sonido: bool
+    con_imagen_inicial: bool
+    tamanos: dict[tuple[str, str], tuple[int, int]]  # (formato, calidad) -> (ancho, alto)
+
+    @abstractmethod
+    def check_requirements(self, equipo: dict) -> list[dict]:
+        """Lo que impide usar el modelo: lista de {causa, que_hacer}. Vacía si está listo.
+
+        `instalar=True` marca lo que se arregla instalando."""
+
+    def limites(self) -> list[str]:
+        """Restricciones de licencia que hay que leer antes de descargar."""
+        return []
+
+    @abstractmethod
+    def licencias(self) -> list[dict]: ...
+
+    @abstractmethod
+    async def install(self, avisar: Avisar) -> None:
+        """Avisa con avisar(etapa, bytes_hechos, bytes_totales). Se puede cortar y repetir."""
+
+    @abstractmethod
+    async def generate(self, peticion: Peticion, nivel: int, avisar: Avisar) -> Generado:
+        """Genera un clip. Lanza FaltaVRAM, Cancelado o ErrorUsuario."""
+
+    @abstractmethod
+    async def cancel(self) -> None: ...
+
+    def abierto(self) -> bool:
+        """True si el modelo ya ocupa memoria."""
+        return False
+
+    @abstractmethod
+    async def unload(self) -> None:
+        """Libera la VRAM y la RAM."""
+
+    def ajustar(self, p: Peticion, nivel: int) -> tuple[Peticion, str | None]:
+        """Nivel 0: lo pedido. 1: más descarga a la RAM. 2: además, menor resolución."""
+        if nivel == 0:
+            return p, None
+        if nivel == 1:
+            return p, "Faltó VRAM: se pasó más parte del modelo a la RAM."
+        ancho, alto = (max(256, int(n * 0.75) // 16 * 16) for n in (p.ancho, p.alto))
+        return (Peticion(p.ve, p.oye, ancho, alto, p.fotogramas, p.semilla, p.imagen),
+                f"Faltó VRAM otra vez: se bajó la resolución a {ancho} x {alto}.")

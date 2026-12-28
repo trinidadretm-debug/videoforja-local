@@ -1,0 +1,11 @@
+/motor/
+/modelos/
+/datos/
+__pycache__/
+*.parcial
+/app/node_modules/
+/app/dist/
+/app/src-tauri/target/
+/app/src-tauri/gen/
+/instalador/carga/
+/instalador/salida/

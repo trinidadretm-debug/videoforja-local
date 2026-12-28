@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "nodos": [],
+  "archivos": [
+    {
+      "nombre": "Whisper large-v3-turbo: model.bin",
+      "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/model.bin",
+      "destino": "modelos/whisper/large-v3-turbo/model.bin",
+      "bytes": 1617884929,
+      "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "Whisper large-v3-turbo: config.json",
+      "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/config.json",
+      "destino": "modelos/whisper/large-v3-turbo/config.json",
+      "bytes": 2263,
+      "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "Whisper large-v3-turbo: tokenizer.json",
+      "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/tokenizer.json",
+      "destino": "modelos/whisper/large-v3-turbo/tokenizer.json",
+      "bytes": 2710337,
+      "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "Whisper large-v3-turbo: preprocessor_config.json",
+      "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/preprocessor_config.json",
+      "destino": "modelos/whisper/large-v3-turbo/preprocessor_config.json",
+      "bytes": 340,
+      "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "Whisper large-v3-turbo: vocabulary.json",
+      "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/vocabulary.json",
+      "destino": "modelos/whisper/large-v3-turbo/vocabulary.json",
+      "bytes": 1068114,
+      "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+      "licencia": "MIT"
+    },
+    {
+      "nombre": "Voz davefx",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+      "destino": "modelos/voces/es_ES-davefx-medium.onnx",
+      "bytes": 63221984,
+      "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+      "licencia": "CC0"
+    },
+    {
+      "nombre": "Voz davefx: ajustes",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
+      "destino": "modelos/voces/es_ES-davefx-medium.onnx.json",
+      "bytes": 6175,
+      "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+      "licencia": "CC0"
+    },
+    {
+      "nombre": "Voz ald",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_MX/ald/medium/es_MX-ald-medium.onnx",
+      "destino": "modelos/voces/es_MX-ald-medium.onnx",
+      "bytes": 63221984,
+      "sha256": "6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10",
+      "licencia": "Unlicense (dominio público)"
+    },
+    {
+      "nombre": "Voz ald: ajustes",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json",
+      "destino": "modelos/voces/es_MX-ald-medium.onnx.json",
+      "bytes": 6173,
+      "sha256": "94bd0137c7736b2b13ec5c04943e4a0a121b2793ad4bf20c64d625365839edc9",
+      "licencia": "Unlicense (dominio público)"
+    },
+    {
+      "nombre": "Voz sharvard",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx",
+      "destino": "modelos/voces/es_ES-sharvard-medium.onnx",
+      "bytes": 76753841,
+      "sha256": "234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54",
+      "licencia": "CC BY 3.0 (corpus Sharvard; hay que citarlo)"
+    },
+    {
+      "nombre": "Voz sharvard: ajustes",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json",
+      "destino": "modelos/voces/es_ES-sharvard-medium.onnx.json",
+      "bytes": 6160,
+      "sha256": "c3d92a576c2fb5ac5120c9feeb6dd09e6577a564e20c75b91981ee1ceb441a90",
+      "licencia": "CC BY 3.0 (corpus Sharvard; hay que citarlo)"
+    }
+  ]
+}
