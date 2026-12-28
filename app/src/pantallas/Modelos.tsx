@@ -141,14 +141,16 @@ function Tarjeta({ ficha: motor, sobre, alTerminar, children }: { ficha: Ficha; 
 const falta = (bytes: number) => (bytes < 1e8 ? "menos de 0,1 GB" : gbDescarga(bytes));
 
 function Resumen({ r, listo }: { r: NonNullable<Instalacion["resumen"]>; listo: boolean }) {
+  const pocos = r.faltan.length <= 3;
   return (
     <div role="status" className="flex flex-col gap-2">
       <p className={`font-semibold ${r.encontrados.length ? "text-bien" : "text-ambar"}`}>
-        {r.encontrados.length ? `${r.encontrados.length === 1 ? "Se reconoció" : "Se reconocieron"} ${plural(r.encontrados.length, "archivo", "archivos")}, sin descargar nada.` : r.faltan.length ? "No se reconoció ningún archivo en esa carpeta." : "Ya tenías todos los modelos."}
+        {r.encontrados.length ? `${r.encontrados.length === 1 ? "Se reconoció" : "Se reconocieron"} ${plural(r.encontrados.length, "archivo", "archivos")}, sin descargar nada.` : r.faltan.length ? `En esa carpeta no está lo que falta${pocos ? `: ${r.faltan.join(", ")}` : ""}.` : "Ya tenías todos los modelos."}
       </p>
       {!!r.encontrados.length && <Lista cosas={r.encontrados} />}
       {!!r.distintos.length && <p>Estos se llaman igual, pero son otra versión y no sirven: {r.distintos.join(", ")}.</p>}
-      {!!r.faltan.length && (
+      {pocos && !!r.encontrados.length && !!r.faltan.length && <p>Falta: {r.faltan.join(", ")}.</p>}
+      {!pocos && (
         <details>
           <summary className="flex min-h-11 items-center underline underline-offset-3 hover:text-ambar">Ver lo que falta ({r.faltan.length})</summary>
           <Lista cosas={r.faltan} />

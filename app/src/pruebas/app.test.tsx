@@ -162,6 +162,9 @@ test("Modelos: usa los archivos que la persona ya tiene", async () => {
   act(() => s.evento({ ...base, etapa: "Búsqueda completa", paso: null, de: null, estado: "terminada", resumen: { encontrados: ["Pesos"], faltan: ["Voz"], distintos: ["clip.bin"] } }));
   expect(screen.getByText(/Se reconocieron 1 archivo|Se reconoció 1 archivo/)).toBeTruthy();
   expect(screen.getByText(/otra versión y no sirven: clip.bin/)).toBeTruthy();
+  expect(screen.getByText("Falta: Voz.")).toBeTruthy();
+  act(() => s.evento({ ...base, etapa: "Búsqueda completa", paso: null, de: null, estado: "terminada", resumen: { encontrados: [], faltan: ["ComfyUI"], distintos: [] } }));
+  expect(screen.getByText("En esa carpeta no está lo que falta: ComfyUI.")).toBeTruthy();
   s.respuestas["POST /motores/k/instalar"] = () => ({});
   await s.u.click(boton("Descargar lo que falta (3,2 GB) e instalar"));
   expect(pedido(s, "/motores/k/instalar")!.cuerpo).toEqual({ acepta_licencias: true });
