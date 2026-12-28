@@ -325,6 +325,8 @@ Sin probar:
 
 ## Licencias
 
+El código de VideoForja Local usa la [licencia MIT](LICENSE). Los modelos, las voces y los programas de otros conservan la suya: la MIT no cambia sus límites, como el uso no comercial de los videos hechos con Kandinsky.
+
 El origen, la versión y el hash de cada archivo están en `manifiestos/fase1.json` y `manifiestos/voz.json`.
 La carpeta `licencias` de la aplicación instalada lleva los textos completos de lo que se distribuye y dónde está el código de FFmpeg.
 
