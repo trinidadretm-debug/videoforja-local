@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 
 const app = dirname(fileURLToPath(import.meta.url)), iconos = join(app, "src-tauri/icons");
 const svg = readFileSync(join(app, "src/marca.svg"), "utf8");
-const { version } = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
 const letra = readFileSync(join(app, "node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2")).toString("base64");
 const nav = await chromium.launch({ channel: "msedge" });
 const pag = await nav.newPage();
@@ -65,8 +64,7 @@ copyFileSync(join(app, "src/marca.svg"), join(iconos, "icono.svg"));
 // Banda izquierda del instalador, al triple para que se vea nítida en pantallas de mucha densidad.
 const [w, h] = [492, 942];
 const { png, puntos } = await dibujar(`<div style="width:${w}px;height:${h}px;background:radial-gradient(circle at 50% 34%,#5a2c17 0,#2a1d1a 34%,#1B1F24 66%);display:flex;flex-direction:column;align-items:center;font-family:Archivo;color:#E9ECEF">
-<div style="width:300px;margin-top:170px">${svg}</div><div style="font-size:66px;font-weight:800;margin-top:64px;letter-spacing:-1px">VideoForja</div><div style="font-size:44px;font-weight:600;color:#F5B942">Local</div>
-<div style="margin-top:auto;margin-bottom:54px;font-size:33px;color:#B4BCC4">Versión ${version}</div></div>`, w, h);
+<div style="width:300px;margin-top:170px">${svg}</div><div style="font-size:66px;font-weight:800;margin-top:64px;letter-spacing:-1px">VideoForja</div><div style="font-size:44px;font-weight:600;color:#F5B942">Local</div></div>`, w, h);
 const datos = filas(puntos, w, h, 3), archivo = Buffer.alloc(14);
 archivo.write("BM"); archivo.writeUInt32LE(54 + datos.length, 2); archivo.writeUInt32LE(54, 10);
 writeFileSync(join(iconos, "instalador.bmp"), Buffer.concat([archivo, cabecera(w, h, 24), datos]));

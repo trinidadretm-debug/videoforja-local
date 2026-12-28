@@ -11,10 +11,18 @@
 !define MUI_INSTFILESPAGE_COLORS "${VF_TEXTO} ${VF_FONDO}"
 !define MUI_CUSTOMFUNCTION_GUIINIT VF_VENTANA
 !define MUI_CUSTOMFUNCTION_UNGUIINIT un.VF_VENTANA
-!define MUI_WELCOMEPAGE_TITLE "Tu estudio de video, en tu equipo"
-!define MUI_WELCOMEPAGE_TEXT "Crea videos con sonido, únelos y edítalos sin subir nada a internet.$\r$\n$\r$\nSe instalará la versión ${VERSION}. No hacen falta permisos de administrador.$\r$\n$\r$\nLos modelos para generar video se descargan después, desde la aplicación. Elige un disco con unos 45 GB libres si vas a usarlos."
+!define MUI_WELCOMEPAGE_TITLE "$VfTitulo"
+!define MUI_WELCOMEPAGE_TEXT "$VfTexto"
+!define MUI_FINISHPAGE_TITLE "$VfFinal"
+!define MUI_FINISHPAGE_TEXT "Ya puedes usarla. Pulsa Terminar para cerrar este asistente."
+!define VF_TEXTO_NUEVA "Crea videos con sonido, únelos y edítalos sin subir nada a internet.$\r$\n$\r$\nSe instalará la versión ${VERSION}. No hacen falta permisos de administrador.$\r$\n$\r$\nLos modelos para generar video se descargan después, desde la aplicación. Elige un disco con unos 45 GB libres si vas a usarlos."
 SetFont "Segoe UI" 9
 
+Var VfAntes  ; versión que ya está en la carpeta; vacía si es una instalación nueva
+Var VfTitulo
+Var VfTexto
+Var VfBoton
+Var VfFinal
 Var VfHijo
 Var VfDentro
 
@@ -45,6 +53,50 @@ Var VfDentro
     System::Call 'uxtheme::SetWindowTheme(p ${h}, w " ", w " ")'
     SendMessage ${h} 0x409 0 ${VF_AMBAR_BGR}
     SendMessage ${h} 0x2001 0 0x36302A
+  ${EndIf}
+!macroend
+
+; Si ya hay una VideoForja, el asistente la actualiza en su carpeta: ni pregunta dónde ni habla de desinstalar.
+!macro VF_PREPARAR
+  StrCpy $VfAntes ""
+  StrCpy $VfTitulo "Tu estudio de video, en tu equipo"
+  StrCpy $VfTexto "${VF_TEXTO_NUEVA}"
+  StrCpy $VfFinal "VideoForja ${VERSION} está lista"
+  ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${AndIf} ${FileExists} "$INSTDIR\.videoforja"
+    ; El instalador anotó aquí su versión; si una instalación se cortó a medias, es la que hay que reparar.
+    ClearErrors
+    FileOpen $R1 "$INSTDIR\.videoforja" r
+    ${IfNot} ${Errors}
+      FileRead $R1 $VfAntes
+      FileClose $R1
+    ${EndIf}
+    ${If} $VfAntes == ""
+      StrCpy $VfAntes "desconocida"
+    ${EndIf}
+    nsis_tauri_utils::SemverCompare "${VERSION}" $VfAntes
+    Pop $R0
+    ${If} $VfAntes == "${VERSION}"
+      StrCpy $VfTitulo "Reparar VideoForja"
+      StrCpy $VfTexto "Ya tienes la versión ${VERSION}. Pulsa Reparar para volver a poner sus archivos."
+      StrCpy $VfBoton "&Reparar"
+      StrCpy $VfFinal "VideoForja ${VERSION} está reparada"
+    ${ElseIf} $R0 = -1
+    ${AndIf} $VfAntes != "desconocida"
+      StrCpy $VfTitulo "Ya tienes una versión más reciente"
+      StrCpy $VfTexto "Tienes la versión $VfAntes y este instalador es de la ${VERSION}, más antigua. Puede que no abra tus proyectos. Lo recomendable es pulsar Cancelar."
+      StrCpy $VfBoton "&Sustituir"
+    ${Else}
+      StrCpy $VfTitulo "Actualizar VideoForja"
+      ${If} $VfAntes == "desconocida"
+        StrCpy $VfTexto "Ya tienes VideoForja. Pulsa Actualizar para pasar a la ${VERSION}."
+      ${Else}
+        StrCpy $VfTexto "Tienes la versión $VfAntes. Pulsa Actualizar para pasar a la ${VERSION}."
+      ${EndIf}
+      StrCpy $VfBoton "&Actualizar"
+      StrCpy $VfFinal "VideoForja está actualizada a la ${VERSION}"
+    ${EndIf}
+    StrCpy $VfTexto "$VfTexto$\r$\n$\r$\nTus videos, proyectos y modelos se conservan. Está en:$\r$\n$INSTDIR$\r$\n$\r$\nSi VideoForja está generando un video, espera a que termine."
   ${EndIf}
 !macroend
 
@@ -112,15 +164,34 @@ FunctionEnd
   !if "${TYPE}" == "SHOW"
     Call ${MUI_PAGE_UNINSTALLER_FUNCPREFIX}VF_TEMA
   !endif
+  !searchparse /noerrors "${__FUNCTION__}" "mui." VF_PAGINA "_"
+  !ifdef VF_PAGINA
+    !if "${VF_PAGINA}${TYPE}" == "DirectoryPrePRE"
+      ${If} $VfAntes != ""
+        Abort ; se queda en la misma carpeta
+      ${EndIf}
+    !else if "${VF_PAGINA}${TYPE}" == "WelcomePrePRE"
+      !insertmacro VF_PREPARAR
+    !else if "${VF_PAGINA}${TYPE}" == "WelcomePreSHOW"
+      ${If} $VfAntes != ""
+        SendMessage $mui.Button.Next ${WM_SETTEXT} 0 "STR:$VfBoton"
+      ${EndIf}
+    !endif
+    !undef VF_PAGINA
+  !endif
 !macroend
 
-; La página de «ya está instalado» es de Tauri: da el foco a su primera opción justo antes de mostrarse.
-!macro VF_FOCO h
-  SendMessage $HWNDPARENT ${WM_NEXTDLGCTL} ${h} 1
-  Call VF_TEMA
+; La página «ya está instalado» de Tauri propone desinstalar: se sale de ella al poner su título, antes de que cree el diálogo.
+; Con el diálogo ya creado no vale: nsDialogs deja enganchada la ventana y el asistente se cierra en la página final.
+!macroundef MUI_HEADER_TEXT
+!macro MUI_HEADER_TEXT TEXT SUBTEXT
+  !if "${__FUNCTION__}" == "PageReinstall"
+    Abort
+  !else
+    SendMessage $mui.Header.Text ${WM_SETTEXT} 0 "STR:${TEXT}"
+    SendMessage $mui.Header.SubText ${WM_SETTEXT} 0 "STR:${SUBTEXT}"
+  !endif
 !macroend
-!undef NSD_SetFocus
-!define NSD_SetFocus "!insertmacro VF_FOCO"
 
 ; El servicio tarda unos segundos en cerrarse después de la ventana: mientras tanto, sus archivos están en uso.
 !macro VF_ESPERAR

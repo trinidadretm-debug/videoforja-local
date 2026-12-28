@@ -2,7 +2,7 @@
 
 # VideoForja Local
 
-Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.1.1.
+Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.1.2.
 
 **[Descargar el instalador](../../releases/latest)** · **[Guía de uso con capturas](docs/GUIA.md)**
 
@@ -258,7 +258,7 @@ node app/pruebas-ventana/voz.mjs
 `pruebas/real_instalador.py` instala, actualiza y desinstala de verdad en una carpeta temporal, en un minuto:
 
 ```powershell
-py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.1.1 instalador.exe"
+py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.1.2 instalador.exe"
 ```
 
 `app/pruebas-ventana/asistente.ps1` recorre las ventanas del instalador o del desinstalador como una persona, y `app/pruebas-ventana/manual.mjs` revisa el manual.
@@ -278,12 +278,13 @@ y necesita que `datos/prueba-fase2` no exista. Antes, cierra los programas que u
 motor/python-servicio/Scripts/python.exe pruebas/real_cierre_forzado.py
 ```
 
-### Qué se probó en la versión 1.1.1
+### Qué se probó en la versión 1.1.2
 
 En Windows 11, con RTX 3070 Ti de 8 GB, Ryzen 7 PRO 3700 y 48 GB de RAM (27/12/2026):
 
 - 125 pruebas del servicio, 45 de las pantallas, 2 de la parte en Rust y las de ventana: aplicación 39, unir 21, editor 33, voz 22, editor con clips reales 5.
-- El instalador, con sus ventanas y en silencio: instalar en una carpeta con espacios y ñ, actualizar con la aplicación abierta, desinstalar conservando o borrando los modelos.
+- El instalador, con sus ventanas y en silencio: instalar en una carpeta con espacios y ñ, actualizar con la aplicación abierta, reparar, instalar una versión anterior, desinstalar conservando o borrando los modelos.
+  En la 1.1.2 solo cambió el asistente: sus ventanas se recorrieron con un instalador de prueba sin los archivos grandes, no con el definitivo.
 - La aplicación instalada, sin usar el Python, Git ni FFmpeg del equipo: instalar los modelos, cortar y continuar, generar, exportar, mover la carpeta y cierre a la fuerza.
   Para no descargar otra vez 20 GB se enlazaron los archivos ya descargados; solo uno pequeño bajó de internet.
 
