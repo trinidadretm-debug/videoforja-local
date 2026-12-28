@@ -66,6 +66,7 @@ function Tarjeta({ ficha: motor, sobre, alTerminar, children }: { ficha: Ficha; 
   const instalando = inst?.estado === "en_marcha";
   const listo = !motor.faltas.length;
   const total = motor.licencias.reduce((n, l) => n + l.bytes, 0);
+  const instalar = () => cliente.hacer(`/motores/${motor.id}/instalar`, { acepta_licencias: true });
   const trabajando = estado.trabajos.some((t) => t.estado === "generando");
   return (
     <article aria-labelledby={`motor-${motor.id}`} className="flex flex-col gap-5 rounded-xl bg-panel p-6">
@@ -109,6 +110,11 @@ function Tarjeta({ ficha: motor, sobre, alTerminar, children }: { ficha: Ficha; 
         </div>
       )}
       {inst?.resumen && <Resumen r={inst.resumen} listo={listo} />}
+      {inst?.resumen && !!inst.resumen.faltan.length && !listo && motor.faltas.every((f) => f.instalar) && (
+        <button type="button" className="boton-principal self-start" disabled={ocupado || trabajando} onClick={() => void hacer(instalar)}>
+          Descargar lo que falta ({falta(motor.por_descargar)}) e instalar
+        </button>
+      )}
       {inst?.estado === "terminada" && !buscando && <p role="status" className="text-bien">Instalación completa. {alTerminar}</p>}
       {inst?.estado === "cancelada" && !listo && <p role="status">{buscando ? "Búsqueda detenida. Lo ya reconocido se conserva." : "Instalación detenida. Lo descargado se conserva."}</p>}
       {inst?.error && <CajaFallo fallo={inst.error} conRegistro />}
@@ -121,7 +127,7 @@ function Tarjeta({ ficha: motor, sobre, alTerminar, children }: { ficha: Ficha; 
           seguir={() => {
             ponerAceptar(null);
             void hacer(async () => {
-              if (aceptar === "instalar") return void (await cliente.hacer(`/motores/${motor.id}/instalar`, { acepta_licencias: true }));
+              if (aceptar === "instalar") return void (await instalar());
               const carpeta = await elegirCarpeta("Carpeta con los modelos");
               if (carpeta) await cliente.hacer(`/motores/${motor.id}/aprovechar`, { acepta_licencias: true, carpeta });
             });
@@ -148,7 +154,7 @@ function Resumen({ r, listo }: { r: NonNullable<Instalacion["resumen"]>; listo: 
           <Lista cosas={r.faltan} />
         </details>
       )}
-      {!listo && <p>{r.faltan.length ? "Elige otra carpeta o pulsa Instalar: solo se descarga lo que falta." : "Pulsa Instalar para añadir los programas que los usan."}</p>}
+      {!listo && <p>{r.faltan.length ? "Todavía no se puede usar: descarga lo que falta o elige otra carpeta donde esté." : "Pulsa Instalar para añadir los programas que los usan."}</p>}
     </div>
   );
 }
@@ -221,6 +227,7 @@ function DialogoLicencias({ motor, buscar, cerrar, seguir }: { motor: Ficha; bus
           <>
             <p>Elige la carpeta donde los tienes, por ejemplo la de modelos de ComfyUI. Se busca también en sus subcarpetas y tus archivos no se modifican.</p>
             <p>Solo sirven las versiones exactas de la tabla, aunque tengan otro nombre. En el mismo disco que VideoForja no ocupan más espacio; desde otro disco se copian.</p>
+            <p>Si están todos, después se instalan los programas que los usan. Para eso hace falta internet.</p>
           </>
         ) : (
           <p>{motor.por_descargar ? `Se descargan ${falta(motor.por_descargar)} de modelos de fuentes oficiales y se comprueba cada archivo.` : "Los modelos ya están en el disco."} También se instalan los programas que los usan, y para eso hace falta internet.</p>

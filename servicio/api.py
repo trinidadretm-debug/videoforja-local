@@ -328,33 +328,45 @@ def crear_app(datos: Datos, motores: list[VideoEngine], token: str, apagar: Call
 
     @r.post("/motores/{id_}/aprovechar", status_code=202)
     async def _aprovechar(id_: str, p: Aprovechar):
-        """Usa los archivos que la persona ya tiene en una carpeta; lo que falte se instala aparte."""
+        """Usa los archivos que la persona ya tiene en una carpeta. Si están todos, instala también los programas."""
         archivos, raiz = (s.estudio.manifiesto["archivos"], RAIZ) if id_ == "voz" else (motor_de(id_).archivos(), motor_de(id_).raiz)
         origen = await asyncio.to_thread(validar_carpeta, p.carpeta)
-        return empezar(id_, "buscar", lambda avisar: aprovechar(archivos, origen, raiz, avisar))
+        instalar = s.estudio.instalar if id_ == "voz" else motor_de(id_).install
+
+        async def hacer(avisar) -> dict:
+            resumen = await aprovechar(archivos, origen, raiz, avisar)
+            if not resumen["faltan"]:
+                avisar("Instalando los programas", que="instalar")
+                await instalar(avisar)
+            return resumen
+
+        return empezar(id_, "buscar", hacer)
 
     def empezar(id_: str, que: Literal["instalar", "buscar"], hacer: Callable) -> dict:
-        nombre, mal = ("Instalación", "No se instaló") if que == "instalar" else ("Búsqueda", "No se terminó de buscar")
+        textos = dict(instalar=("Instalación", "No se instaló"), buscar=("Búsqueda", "No se terminó de buscar"))
+        fase = que
         if s.trabajador.activo or s.trabajador.ocupado:
             raise ErrorUsuario("Hay un trabajo o una instalación en marcha.", "Espera a que termine.", codigo=409)
         s.trabajador.instalando = True
 
-        def avisar(etapa: str, paso=None, de=None, estado="en_marcha", error=None, resumen=None) -> None:
-            s.instalacion = dict(tipo="instalacion", motor=id_, que=que, resumen=resumen, etapa=etapa, paso=paso, de=de, estado=estado, error=error)
+        def avisar(etapa: str, paso=None, de=None, estado="en_marcha", error=None, resumen=None, que=None) -> None:
+            nonlocal fase
+            fase = que or fase
+            s.instalacion = dict(tipo="instalacion", motor=id_, que=fase, resumen=resumen, etapa=etapa, paso=paso, de=de, estado=estado, error=error)
             difusor.publicar(s.instalacion)
 
         async def tarea() -> None:
             try:
                 resumen = await hacer(avisar)
-                avisar(f"{nombre} completa", estado="terminada", resumen=resumen)
+                avisar(f"{textos[fase][0]} completa", estado="terminada", resumen=resumen)
             except asyncio.CancelledError:
-                avisar(f"{nombre} detenida", estado="cancelada")
+                avisar(f"{textos[fase][0]} detenida", estado="cancelada")
             except ErrorUsuario as e:
-                log.error("%s: %s %s", nombre, e.causa, e.detalle)
-                avisar(mal, estado="error", error=e.publico())
+                log.error("%s: %s %s", textos[fase][0], e.causa, e.detalle)
+                avisar(textos[fase][1], estado="error", error=e.publico())
             except Exception:
-                log.exception(nombre)
-                avisar(mal, estado="error", error=dict(
+                log.exception(textos[fase][0])
+                avisar(textos[fase][1], estado="error", error=dict(
                     causa="Hubo un fallo inesperado.", que_hacer="Vuelve a intentarlo; continúa donde se quedó."))
             finally:
                 s.trabajador.instalando = False

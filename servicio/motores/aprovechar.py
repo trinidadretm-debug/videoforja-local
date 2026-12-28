@@ -90,20 +90,33 @@ def _buscar(archivos: list[dict], carpeta: Path, raiz: Path, av: _Avance) -> dic
     tamanos, nombres = {a["bytes"] for a in faltan}, {n for a in faltan if a["bytes"] >= GRANDE for n in _nombres(a)}
     candidatos: dict[Path, int] = {}
     parecidos: set[Path] = set()
-    for base, _, hay in os.walk(carpeta):
+    vistos, pendientes = 0, [str(carpeta)]
+    while pendientes:
         if av.parar.is_set():
             raise _Parar
-        for n in hay:
+        av.etapa = f"Buscando en la carpeta, {vistos} archivos vistos"
+        try:
+            hay = list(os.scandir(pendientes.pop()))
+        except OSError:
+            continue
+        for x in hay:
             try:
-                f = (Path(base) / n).resolve(strict=True)  # la caché de Hugging Face usa enlaces
+                if x.is_dir(follow_symlinks=False):
+                    if not x.is_junction():
+                        pendientes.append(x.path)
+                    continue
+                vistos += 1
+                bytes_, parecido = x.stat().st_size, x.name.lower() in nombres  # sin abrir cada archivo: puede haber cientos de miles
+                if bytes_ not in tamanos and not parecido:
+                    continue
+                f = Path(x.path).resolve(strict=True)  # la caché de Hugging Face usa enlaces
                 if not f.is_file() or de_red(str(f)):
                     continue
-                bytes_ = f.stat().st_size
             except OSError:
                 continue
             if bytes_ in tamanos:
                 candidatos[f] = bytes_
-            if n.lower() in nombres:
+            if parecido:
                 parecidos.add(f)
     av.de = sum(candidatos.values())
     encontrados = []

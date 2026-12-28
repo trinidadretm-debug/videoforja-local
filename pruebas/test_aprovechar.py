@@ -57,6 +57,9 @@ class Aprovechar(unittest.TestCase):
             self.assertEqual(s.pedir("POST", ruta, dict(acepta_licencias=True, carpeta=str(self.mia)))[0], 202)
             i = s.hasta(lambda: (x := s.pedir("GET", "/api/estado")[1]["instalacion"])["estado"] != "en_marcha" and x)
             self.assertEqual((i["estado"], i["que"], i["resumen"]["encontrados"]), ("terminada", "buscar", ["uno.bin"])); self.assertEqual(s.pedir("GET", "/api/motores")[1][0]["por_descargar"], 4000000)
+            (self.raiz / "sin-instalar").touch(); (self.mia / "y").write_bytes(b"2" * 1500000); (self.mia / "z").write_bytes(b"3" * 2500000)
+            s.pedir("POST", ruta, dict(acepta_licencias=True, carpeta=str(self.mia))); i = s.hasta(lambda: (x := s.pedir("GET", "/api/estado")[1]["instalacion"])["estado"] != "en_marcha" and x)
+            self.assertEqual((i["estado"], i["que"], len(i["resumen"]["encontrados"])), ("terminada", "instalar", 2)); self.assertEqual(s.pedir("GET", "/api/motores")[1][0]["faltas"], [])  # con todo, sigue sola
         finally: s.apagar()
 class Avisos(unittest.TestCase):
     """Con los modelos ya en su sitio, el aviso dice que solo faltan los programas."""

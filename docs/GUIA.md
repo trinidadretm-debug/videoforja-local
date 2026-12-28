@@ -38,7 +38,7 @@ Pulsa **Ya los tengo descargados**, acepta los límites y elige la carpeta donde
 
 - Solo sirven las versiones exactas que usa VideoForja, aunque el archivo tenga otro nombre. Al terminar verás cuáles se reconocieron y cuáles faltan.
 - Tus archivos no se modifican. En el mismo disco que VideoForja no ocupan más espacio; desde otro disco se copian.
-- Después pulsa **Instalar**: descarga lo que falte y añade los programas que usan los modelos.
+- Si están todos, la aplicación instala sola los programas que los usan. Si falta algo, pulsa **Descargar lo que falta e instalar**. Para esto necesitas internet.
 
 ![Modelos reconocidos en una carpeta, con lo que falta por descargar](../manual/imagenes/modelos-propios.webp)
 
