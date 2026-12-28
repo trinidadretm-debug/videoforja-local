@@ -14,6 +14,7 @@ from ..equipo import Monitor
 from ..errores import Cancelado, ErrorUsuario, FaltaVRAM
 from ..medios.archivos import apartar, guardar, ultimo_fotograma
 from ..medios.verificar import comprobar_clip
+from ..habla import repartir
 from ..motores.base import Peticion, VideoEngine
 from ..rutas import Datos
 from .almacen import Almacen
@@ -179,7 +180,8 @@ class Trabajador:
                     temporal = self.datos.temporal / f"{uuid.uuid4().hex}.png"
                     imagen = await asyncio.to_thread(ultimo_fotograma, self.almacen.archivo(previo),
                                                      previo["resultado"]["fotogramas"], temporal)
-            pedido = Peticion(t["ve"], t["oye"], t["ancho"], t["alto"], t["fotogramas"], clip["semilla"], imagen)
+            dice = repartir(t["dice"], len(t["clips"]))[clip["indice"]]
+            pedido = Peticion(t["ve"], t["oye"], t["ancho"], t["alto"], t["fotogramas"], clip["semilla"], imagen, dice)
             await self._generar(motor, t, clip, pedido, avisar)
         finally:
             if temporal:

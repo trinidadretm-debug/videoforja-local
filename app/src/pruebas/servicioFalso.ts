@@ -14,7 +14,7 @@ export const motor: Motor = {
 
 export function trabajo(id: number, estado: Trabajo["estado"], hechos = 0, total = 1, extra: Partial<Trabajo> = {}): Trabajo {
   return {
-    id, orden: id, estado, oculto: 0, motor: "k", modo: "texto", ve: `video ${id}`, oye: "", formato: "16:9", calidad: "rapida", ancho: 768, alto: 432,
+    id, orden: id, estado, oculto: 0, motor: "k", modo: "texto", ve: `video ${id}`, oye: "", dice: "", formato: "16:9", calidad: "rapida", ancho: 768, alto: 432,
     duracion: 5 * total, cambios: [], error: null, ...extra,
     clips: Array.from({ length: total }, (_, i) => ({
       id: id * 100 + i, indice: i, version: 1, semilla: 7, estado: i < hechos ? "terminado" : "pendiente", error: null,

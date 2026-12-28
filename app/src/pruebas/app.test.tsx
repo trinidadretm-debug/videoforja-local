@@ -39,7 +39,19 @@ test("genera un video con los ajustes elegidos y conserva el borrador", async ()
   expect(document.activeElement).toBe(screen.getByRole("textbox", { name: /Qué se ve/ }));
   await s.u.type(screen.getByRole("textbox", { name: /Qué se ve/ }), "un faro");
   await s.u.type(screen.getByRole("textbox", { name: /Qué se oye/ }), "olas");
+  await s.u.type(screen.getByRole("textbox", { name: /Qué se oye/ }), " y un niño hablando");
+  expect(screen.getByText(/puede usar otro idioma/)).toBeTruthy();
+  await s.u.type(screen.getByRole("textbox", { name: /Qué dicen/ }), "one two three four five six seven eight nine ten eleven twelve thirteen fourteen");
+  expect(screen.queryByText(/puede usar otro idioma/)).toBeNull();
+  expect(screen.getByText(/Son 14 palabras/)).toBeTruthy();
+  await s.u.clear(screen.getByRole("textbox", { name: /Qué dicen/ }));
+  await s.u.type(screen.getByRole("textbox", { name: /Qué dicen/ }), "Hola, qué tal");
+  expect(screen.getByText(/solo habla bien en inglés/)).toBeTruthy();
+  await s.u.clear(screen.getByRole("textbox", { name: /Qué dicen/ }));
+  await s.u.type(screen.getByRole("textbox", { name: /Qué dicen/ }), "Hello!");
   await s.u.click(screen.getByRole("radio", { name: "15 s" }));
+  expect(screen.getByText(/En 15 s caben unas 39/)).toBeTruthy();
+  expect(screen.getByText(/Son 3 clips y hay 1 frase/)).toBeTruthy();
   expect(screen.getByText(/Se generan 3 clips de 5 s/)).toBeTruthy();
   await s.u.click(screen.getByRole("radio", { name: "9:16" }));
   await s.u.click(screen.getByRole("radio", { name: /Alta/ }));
@@ -49,7 +61,7 @@ test("genera un video con los ajustes elegidos y conserva el borrador", async ()
   expect(pedido(s, "/trabajos")).toBeUndefined();
   await s.u.keyboard("{Backspace}{Control>}{Enter}{/Control}");
   expect(await screen.findByText("Video añadido a la cola.")).toBeTruthy();
-  expect(pedido(s, "/trabajos")!.cuerpo).toEqual({ motor: "k", ve: "un faro", oye: "olas", formato: "9:16", calidad: "alta", duracion: 15, semilla: 12, imagen_id: null });
+  expect(pedido(s, "/trabajos")!.cuerpo).toEqual({ motor: "k", ve: "un faro", oye: "olas y un niño hablando", dice: "Hello!", formato: "9:16", calidad: "alta", duracion: 15, semilla: 12, imagen_id: null });
   expect(boton("Cancelar: video 1")).toBeTruthy();
   expect(JSON.parse(localStorage.getItem("borrador")!).ve).toBe("un faro");
 });

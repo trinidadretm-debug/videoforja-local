@@ -2,7 +2,7 @@
 
 # VideoForja Local
 
-Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.1.2.
+Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.1.3.
 
 **[Descargar el instalador](../../releases/latest)** · **[Guía de uso con capturas](docs/GUIA.md)**
 
@@ -203,6 +203,7 @@ Opciones: `--imagen` (imagen inicial), `--ancho`, `--alto` (múltiplos de 16), `
 El video queda en `datos/clips`; los tiempos, la memoria y la verificación se muestran al terminar.
 Para que un personaje hable, escribe la frase dentro de `--ve` como `<S>Hello<E>`.
 
+Para que alguien hable, el modelo necesita las palabras exactas (campo «Qué dicen»). En inglés las dijo exactas en dos de dos pruebas; en español deformó alguna en cuatro de cuatro. Sin ellas se las inventa, aunque se le pida silencio.
 Escribe las descripciones en inglés: en la única comparación hecha, en español el modelo siguió peor la escena.
 
 ### Mediciones en RTX 3070 Ti de 8 GB (27/12/2026, 5 s, 10 pasos)
@@ -258,7 +259,7 @@ node app/pruebas-ventana/voz.mjs
 `pruebas/real_instalador.py` instala, actualiza y desinstala de verdad en una carpeta temporal, en un minuto:
 
 ```powershell
-py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.1.2 instalador.exe"
+py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.1.3 instalador.exe"
 ```
 
 `app/pruebas-ventana/asistente.ps1` recorre las ventanas del instalador o del desinstalador como una persona, y `app/pruebas-ventana/manual.mjs` revisa el manual.
@@ -278,13 +279,14 @@ y necesita que `datos/prueba-fase2` no exista. Antes, cierra los programas que u
 motor/python-servicio/Scripts/python.exe pruebas/real_cierre_forzado.py
 ```
 
-### Qué se probó en la versión 1.1.2
+### Qué se probó en la versión 1.1.3
 
 En Windows 11, con RTX 3070 Ti de 8 GB, Ryzen 7 PRO 3700 y 48 GB de RAM (27/12/2026):
 
-- 125 pruebas del servicio, 45 de las pantallas, 2 de la parte en Rust y las de ventana: aplicación 39, unir 21, editor 33, voz 22, editor con clips reales 5.
+- 127 pruebas del servicio, 45 de las pantallas, 2 de la parte en Rust y las de ventana: aplicación 39, unir 21, editor 33, voz 22, editor con clips reales 5.
+- Que hablen con las palabras indicadas (`pruebas/real_habla.py`, con Whisper como oyente): un video de dos clips en inglés, exacto. No se ha probado con varias personas hablando.
 - El instalador, con sus ventanas y en silencio: instalar en una carpeta con espacios y ñ, actualizar con la aplicación abierta, reparar, instalar una versión anterior, desinstalar conservando o borrando los modelos.
-  En la 1.1.2 solo cambió el asistente: sus ventanas se recorrieron con un instalador de prueba sin los archivos grandes, no con el definitivo.
+  El asistente se rehízo en la 1.1.2: sus ventanas se recorrieron con un instalador de prueba sin los archivos grandes, no con el definitivo.
 - La aplicación instalada, sin usar el Python, Git ni FFmpeg del equipo: instalar los modelos, cortar y continuar, generar, exportar, mover la carpeta y cierre a la fuerza.
   Para no descargar otra vez 20 GB se enlazaron los archivos ya descargados; solo uno pequeño bajó de internet.
 

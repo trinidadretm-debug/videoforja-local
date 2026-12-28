@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 
@@ -20,6 +20,7 @@ class Peticion:
     fotogramas: int
     semilla: int
     imagen: Path | None = None
+    dice: str = ""  # palabras exactas que se dicen en este clip
 
 
 @dataclass
@@ -82,5 +83,5 @@ class VideoEngine(ABC):
         if nivel == 1:
             return p, "Faltó VRAM: se pasó más parte del modelo a la RAM."
         ancho, alto = (max(256, int(n * 0.75) // 16 * 16) for n in (p.ancho, p.alto))
-        return (Peticion(p.ve, p.oye, ancho, alto, p.fotogramas, p.semilla, p.imagen),
+        return (replace(p, ancho=ancho, alto=alto),
                 f"Faltó VRAM otra vez: se bajó la resolución a {ancho} x {alto}.")

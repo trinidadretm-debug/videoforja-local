@@ -21,6 +21,20 @@ class Pruebas(unittest.TestCase):
                 for v in n["inputs"].values():
                     if isinstance(v, list): self.assertIn(v[0], f)
         self.assertEqual(f["audio"]["inputs"]["joint_latent"], ["sin_foto", 0]); self.assertEqual(f["muestreo"]["inputs"]["negative"], ["con_foto", 1])
+    def test_palabras_exactas(self):
+        from dataclasses import replace
+        def positivo(d): return flujo(replace(P, dice=d), 256, "x")["positivo"]["inputs"]
+        self.assertEqual(positivo(""), dict(clip=["clip", 0], video_caption=P.ve, audio_caption=P.oye))
+        self.assertIn("says: <S>Hello!<E>", positivo("Hello!")["video_caption"]); self.assertIn("voice", positivo("Hello!")["audio_caption"])
+        self.assertIn("dice en español: <S>¡Hola!<E>", positivo("¡Hola!")["video_caption"]); self.assertEqual(Kandinsky6(Path(".")).ajustar(replace(P, dice="a"), 2)[0].dice, "a")
+    def test_reparto_entre_clips(self):
+        from servicio.habla import repartir
+        self.assertEqual(repartir("", 3), ["", "", ""]); self.assertEqual(repartir("a <E>b", 1), ["a Eb"])
+        self.assertEqual(repartir("Una. Dos.\n\nTres.", 2), ["Una. Dos.", "Tres."]); self.assertEqual(repartir("Uno. Dos.", 3), ["Uno.", "Dos.", ""])
+        self.assertEqual(repartir("a.\nb.\nc.\nd.", 2), ["a. b.", "c. d."]); self.assertEqual(repartir("Hi! I love apples. They are sweet.", 3), ["Hi!", "I love apples.", "They are sweet."])
+        largo = " ".join(f"p{i}" for i in range(100))
+        for n in (1, 2, 3, 8, 12):
+            r = repartir(largo, n); self.assertEqual((len(r), " ".join(r).split()), (n, largo.split())); self.assertEqual(sum(map(bool, r)), min(n, 8))
     def test_tamanos_validos(self):
         for a, b in Kandinsky6.tamanos.values(): self.assertEqual((a % 16, b % 16), (0, 0))
     def test_equipo(self):

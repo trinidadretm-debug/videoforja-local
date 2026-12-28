@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from ..errores import ErrorUsuario
+from ..habla import en_espanol
 from ..rutas import BASE_COMFY, COMFY, RAIZ
 from . import instalador
 from .base import Avisar, Generado, Peticion, VideoEngine
@@ -21,8 +22,20 @@ ETAPAS = dict(modelo="Cargando el modelo", clip="Cargando el texto", vae="Cargan
               imagenes="Creando los fotogramas", audio="Creando el sonido", guardar="Guardando el clip")
 
 
+def textos(p: Peticion) -> tuple[str, str]:
+    """El modelo solo respeta lo que se dice, y en qué idioma, si recibe las palabras entre <S> y <E>. Sin ellas se las inventa."""
+    if not p.dice:
+        return p.ve, p.oye
+    if en_espanol(p.dice):
+        return (f"{p.ve} Mueve los labios con claridad y dice en español: <S>{p.dice}<E>",
+                f"Una voz habla en español, en primer plano. {p.oye}".strip())
+    return (f"{p.ve} Looking natural, with clear lip movement, the person says: <S>{p.dice}<E>",
+            f"Loudly, a clear voice speaking. {p.oye}".strip())
+
+
 def flujo(p: Peticion, mosaico: int, prefijo: str, imagen: str | None = None) -> dict:
     n = lambda tipo, **e: {"class_type": tipo, "inputs": e}
+    ve, oye = textos(p)
     g = {
         "modelo": n("UNETLoader", unet_name="kandinsky6_lite_distill_5s.safetensors", weight_dtype="default"),
         "clip": n("DualCLIPLoader", clip_name1="qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -30,7 +43,7 @@ def flujo(p: Peticion, mosaico: int, prefijo: str, imagen: str | None = None) ->
         "vae": n("VAELoader", vae_name="hunyuan_video_vae_bf16.safetensors"),
         "vae_audio": n("Kandinsky6AudioVAELoader", tod_vae="v1-44.pth", bigvgan_dir="bigvgan_vocoder",
                        mode="44k", scaling_factor=0.417),
-        "positivo": n("Kandinsky6TextEncode", clip=["clip", 0], video_caption=p.ve, audio_caption=p.oye),
+        "positivo": n("Kandinsky6TextEncode", clip=["clip", 0], video_caption=ve, audio_caption=oye),
         "negativo": n("Kandinsky6TextEncode", clip=["clip", 0], video_caption="", audio_caption=""),
         "vacio": n("Kandinsky6EmptyLatent", width=p.ancho, height=p.alto, length=p.fotogramas, fps=24.0, batch_size=1),
         "muestreo": n("Kandinsky6Sampler", model=["modelo", 0], seed=p.semilla, steps=10, cfg=1.0,

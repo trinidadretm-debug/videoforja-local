@@ -61,6 +61,9 @@ Ejemplo:
 | Qué se ve | `A red vintage tram moves slowly through a rainy city street at night, neon reflections on the wet pavement. Realistic, cinematic.` |
 | Qué se oye | `Rain, tram wheels rumbling on rails, a tram bell.` |
 
+- Si alguien habla, escribe sus palabras exactas en **Qué dicen**, en inglés: por ejemplo, `Hello! This apple is really good.` Si solo pones «habla en inglés», el modelo se inventa las palabras y a veces el idioma.
+- Caben unas 13 palabras por cada 5 s. En videos más largos, escribe al menos una frase por cada clip de 5 s: donde falten, el modelo se inventa las palabras.
+- **Para que hablen en español:** este modelo suele deformar las palabras. Silencia el clip en el editor y [añade una voz](#6-añadir-una-voz). Los labios no irán sincronizados.
 - Para partir de una foto, pulsa «Desde imagen».
 - Un video de más de 5 s se hace en varios clips que se unen solos. Si uno no te gusta, elígelo y pulsa «Regenerar este clip».
 - En una RTX 3070 Ti de 8 GB, un clip de 5 s tardó entre 2 min 25 s y 4 min 38 s.

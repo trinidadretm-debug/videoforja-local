@@ -11,6 +11,7 @@ interface Borrador {
   modo: "texto" | "imagen";
   ve: string;
   oye: string;
+  dice: string;
   motor: string;
   duracion: number;
   formato: Formato;
@@ -18,10 +19,14 @@ interface Borrador {
   semilla: string;
   imagen: string | null;
 }
-const VACIO: Borrador = { modo: "texto", ve: "", oye: "", motor: "", duracion: 5, formato: "16:9", calidad: "rapida", semilla: "", imagen: null };
+const VACIO: Borrador = { modo: "texto", ve: "", oye: "", dice: "", motor: "", duracion: 5, formato: "16:9", calidad: "rapida", semilla: "", imagen: null };
 const CLAVE = "borrador";
+const PALABRAS_POR_CLIP = 13; // igual que en servicio/habla.py
+const HABLAR = /\b(habl[aeoá]|dic[ei]|diga|grita|cuenta que|pregunta|convers|susurr|canta|speak|talk|say(s|ing)|shout|whisper|sing(s|ing)\b)/i;
 const DURACIONES = [5, 10, 15, 30, 60];
 const SEMILLA_MAXIMA = 2 ** 32 - 1;
+// Kandinsky dice bien el inglés; en español, en cuatro de cuatro pruebas, deformó alguna palabra.
+const NO_INGLES = /[^\x00-\x7F‘’“”…–—]|\b(el|la|los|las|una?|es|est[ao]s?|que|de|con|por|para|muy|hola|gracias|yo|mi|pero)\b/i;
 
 function leerBorrador(): Borrador {
   try {
@@ -68,7 +73,7 @@ export function Formulario({ visible, irAModelos, alCrear }: { visible: boolean;
     if (e.semilla) return campoSemilla.current?.focus();
     const bien = await hacer(() =>
       cliente.hacer("/trabajos", {
-        motor: motor.id, ve: b.ve, oye: motor.con_sonido ? b.oye : "", formato: b.formato, calidad: b.calidad, duracion: b.duracion,
+        motor: motor.id, ve: b.ve, oye: motor.con_sonido ? b.oye : "", dice: motor.con_sonido ? b.dice : "", formato: b.formato, calidad: b.calidad, duracion: b.duracion,
         semilla: b.semilla.trim() ? Number(b.semilla) : null, imagen_id: conImagen ? b.imagen : null,
       }),
     );
@@ -126,6 +131,7 @@ export function Formulario({ visible, irAModelos, alCrear }: { visible: boolean;
           />
         </label>
       )}
+      {motor?.con_sonido !== false && <Dialogo b={b} motor={motor} cambiar={(dice) => cambiar({ dice })} />}
       <label className="flex flex-col gap-2 font-semibold">
         Modelo
         <select className="campo min-h-11" value={motor?.id ?? ""} onChange={(e) => cambiar({ motor: e.target.value })}>
@@ -198,8 +204,42 @@ function TextoError({ id, texto }: { id: string; texto?: string }) {
   );
 }
 
+function Dialogo({ b, motor, cambiar }: { b: Borrador; motor?: Motor; cambiar: (dice: string) => void }) {
+  const palabras = b.dice.trim() ? b.dice.trim().split(/\s+/).length : 0;
+  const clips = motor ? clipsPara(motor, b.duracion) : 1;
+  const caben = PALABRAS_POR_CLIP * clips;
+  const frases = b.dice.split(/(?<=[.!?…])\s+|\n/).filter((x) => x.trim()).reduce((n, x) => n + Math.ceil(x.trim().split(/\s+/).length / PALABRAS_POR_CLIP), 0);
+  const otroIdioma = NO_INGLES.test(b.dice);
+  const falta = !palabras && !b.ve.includes("<S>") && HABLAR.test(`${b.ve} ${b.oye}`);
+  return (
+    <label className="flex flex-col gap-2 font-semibold">
+      Qué dicen
+      <textarea
+        rows={2} maxLength={2000} className="campo resize-y" value={b.dice} aria-describedby="dice-ayuda dice-aviso"
+        placeholder="Hello! This apple is really good." onChange={(e) => cambiar(e.target.value)}
+      />
+      <span id="dice-ayuda" className="text-sm font-normal text-suave">
+        Las palabras exactas, en inglés. En {b.duracion} s caben unas {caben}.{clips > 1 && ` Se reparten entre los ${clips} clips; con ${clips} líneas, cada una va a su clip.`}
+      </span>
+      <span id="dice-aviso" role="status" className="text-sm font-normal text-ambar empty:hidden">
+        {falta
+          ? "Parece que alguien habla. Escribe aquí sus palabras en inglés: si no, el modelo se las inventa y puede usar otro idioma."
+          : otroIdioma
+            ? "Este modelo solo habla bien en inglés; en otros idiomas suele deformar las palabras. Para español, deja esto vacío y, en el editor, silencia el clip y añade la voz desde el panel Voz."
+          : palabras > caben
+            ? `Son ${palabras} palabras: hablarán muy deprisa o se cortarán. Acórtalo o elige más duración.`
+            : palabras && frases < clips
+              ? `Son ${clips} clips y hay ${plural(frases, "frase", "frases")}. Escribe una por clip o elige menos duración: donde falten, el modelo se inventará las palabras.`
+              : ""}
+      </span>
+    </label>
+  );
+}
+
+const clipsPara = (motor: Motor, duracion: number) => Math.max(1, Math.ceil((duracion - 0.02) / motor.segundos_por_clip));
+
 function Plan({ motor, duracion }: { motor: Motor; duracion: number }) {
-  const n = Math.max(1, Math.ceil((duracion - 0.02) / motor.segundos_por_clip));
+  const n = clipsPara(motor, duracion);
   const cada = Math.round(motor.segundos_por_clip);
   if (n === 1) return <>Se genera un solo clip de {cada} s.</>;
   return (

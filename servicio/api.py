@@ -50,6 +50,7 @@ class TrabajoNuevo(Modelo):
     motor: str
     ve: str = Field(min_length=1, max_length=4000)
     oye: str = Field(default="", max_length=4000)
+    dice: str = Field(default="", max_length=2000)  # palabras exactas, en su idioma
     formato: Literal["16:9", "9:16", "1:1"] = "16:9"
     calidad: Literal["rapida", "alta"] = "rapida"
     duracion: float = Field(default=5, gt=0, le=300)
@@ -466,7 +467,7 @@ def crear_app(datos: Datos, motores: list[VideoEngine], token: str, apagar: Call
         n, (w, h) = clips_para(m, p.duracion), m.tamanos[p.formato, p.calidad]
         semilla = random.randrange(2**32) if p.semilla is None else p.semilla
         t = s.almacen.crear(semillas=[(semilla + i) % 2**32 for i in range(n)], motor=m.id,
-                            modo="imagen" if imagen else "texto", ve=p.ve, oye=p.oye.strip(), imagen=imagen,
+                            modo="imagen" if imagen else "texto", ve=p.ve, oye=p.oye.strip(), dice=p.dice.strip(), imagen=imagen,
                             formato=p.formato, calidad=p.calidad, ancho=w, alto=h, duracion=p.duracion,
                             fotogramas=m.fotogramas_por_clip)
         s.trabajador.cambio(t["id"])

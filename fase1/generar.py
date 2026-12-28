@@ -30,7 +30,7 @@ async def generar(a: argparse.Namespace) -> int:
     if faltas := motor.check_requirements(monitor.equipo):
         raise ErrorUsuario(**faltas[0])
     pedido = Peticion(a.ve, a.oye, a.ancho, a.alto, a.fotogramas, a.semilla,
-                      importar_imagen(a.imagen, datos.entradas) if a.imagen else None)
+                      importar_imagen(a.imagen, datos.entradas) if a.imagen else None, a.dice)
     medir = asyncio.create_task(monitor.bucle())
     try:
         for nivel in range(3):
@@ -64,6 +64,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Genera y mide un clip con sonido.")
     p.add_argument("--ve", required=True, help="Qué se ve")
     p.add_argument("--oye", default="", help="Qué se oye")
+    p.add_argument("--dice", default="", help="Palabras exactas que se dicen, en su idioma")
     p.add_argument("--imagen", help="Imagen inicial (ruta completa)")
     p.add_argument("--ancho", type=int, default=512)
     p.add_argument("--alto", type=int, default=512)

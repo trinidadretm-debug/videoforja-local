@@ -53,6 +53,7 @@ MIGRACIONES = [
       momento REAL NOT NULL, fecha TEXT NOT NULL, doc TEXT NOT NULL);
     CREATE INDEX versiones_proyecto ON versiones(proyecto, id);
     """,
+    "ALTER TABLE trabajos ADD COLUMN dice TEXT NOT NULL DEFAULT '';",
 ]
 
 

@@ -37,6 +37,7 @@ export interface Trabajo {
   modo: "texto" | "imagen";
   ve: string;
   oye: string;
+  dice: string;
   formato: Formato;
   calidad: Calidad;
   ancho: number;
