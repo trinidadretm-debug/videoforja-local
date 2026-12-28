@@ -38,10 +38,10 @@ def licencias(manifiesto: dict) -> list[dict]:
     return [dict(nombre=a["nombre"], licencia=a["licencia"], bytes=a["bytes"], origen="/".join(a["url"].split("/")[2:5])) for a in manifiesto["archivos"]]
 
 
-def descargado(manifiesto: dict) -> tuple[int, int]:
+def descargado(archivos: list[dict], raiz: Path | None = None) -> tuple[int, int]:
     hecho = total = 0
-    for a in manifiesto["archivos"]:
-        destino = RAIZ / a["destino"]
+    for a in archivos:
+        destino = (raiz or RAIZ) / a["destino"]
         total += a["bytes"]
         for f in (destino, destino.with_name(destino.name + ".parcial")):
             try:
@@ -50,6 +50,11 @@ def descargado(manifiesto: dict) -> tuple[int, int]:
             except OSError:
                 continue
     return hecho, total
+
+
+def por_descargar(archivos: list[dict], raiz: Path | None = None) -> int:
+    hecho, total = descargado(archivos, raiz)
+    return total - hecho
 
 
 def modelos_completos(manifiesto: dict) -> bool:
@@ -81,7 +86,7 @@ async def instalar(manifiesto: Path, partes: list[str], avisar: Avisar) -> None:
 
         async def contar() -> None:
             while True:
-                avisar(etapa, *(descargado(datos) if guion == "descargar.py" else ()))
+                avisar(etapa, *(descargado(datos["archivos"]) if guion == "descargar.py" else ()))
                 await asyncio.sleep(1)
 
         contador = asyncio.create_task(contar())

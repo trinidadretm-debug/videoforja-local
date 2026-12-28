@@ -41,6 +41,7 @@ def licencias() -> None:
     """Los textos que piden las licencias de lo que se distribuye."""
     destino = CARGA / "licencias"
     destino.mkdir()
+    shutil.copy2(RAIZ / "LICENSE", destino / "VideoForja Local, MIT.txt")
     shutil.copy2(RAIZ / "motor" / "ffmpeg" / "LICENSE.txt", destino / "FFmpeg, GPL-3.0.txt")
     ffmpeg = next(a for a in json.loads((RAIZ / "manifiestos" / "fase1.json").read_text(encoding="utf-8"))["archivos"] if a["destino"].endswith("ffmpeg.zip"))
     commit = re.search(r"-g([0-9a-f]{7,})", ffmpeg["url"])[1]

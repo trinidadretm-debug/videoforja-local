@@ -82,6 +82,9 @@ export interface Progreso {
 
 export interface Instalacion {
   motor: string;
+  /** «buscar»: reconocer archivos que la persona ya tiene. */
+  que: "instalar" | "buscar";
+  resumen: { encontrados: string[]; faltan: string[]; distintos: string[] } | null;
   etapa: string;
   paso: number | null;
   de: number | null;
@@ -97,6 +100,13 @@ export interface Recuperacion {
   archivos_incompletos: string[];
 }
 
+/** Dónde se guardan los videos nuevos. */
+export interface CarpetaVideos {
+  ruta: string;
+  elegida: boolean;
+  disponible: boolean;
+}
+
 export interface EstadoServicio {
   equipo: Equipo;
   medicion: Medicion;
@@ -106,6 +116,7 @@ export interface EstadoServicio {
   recuperacion: Recuperacion;
   instalacion: Instalacion | null;
   aviso: string | null;
+  carpeta: CarpetaVideos;
   exportaciones: Exportacion[];
   avance: Avance | null;
   transcripcion: Transcripcion | null;
@@ -184,6 +195,7 @@ export type Evento =
   | ({ tipo: "medicion" } & Medicion)
   | ({ tipo: "cola" } & Cola)
   | ({ tipo: "progreso" } & Progreso)
+  | ({ tipo: "carpeta" } & CarpetaVideos)
   | ({ tipo: "instalacion" } & Instalacion)
   | ({ tipo: "avance" } & Avance)
   | ({ tipo: "transcripcion" } & Transcripcion)
@@ -213,6 +225,7 @@ export interface Ficha {
   nombre: string;
   licencias: { nombre: string; licencia: string; bytes: number; origen: string }[];
   limites: string[];
+  por_descargar: number;
   faltas: (Fallo & { instalar?: boolean })[];
 }
 export interface FichaVoz extends Ficha {

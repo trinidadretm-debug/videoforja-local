@@ -160,6 +160,9 @@ impl Servicio {
     }
 
     pub fn clip(&self, archivo: &str) -> Result<PathBuf, Fallo> {
+        if Path::new(archivo).is_absolute() {
+            return exportado(archivo); // está en la carpeta que eligió la persona
+        }
         dentro(&datos()?.join("clips"), archivo)
     }
 

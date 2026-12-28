@@ -32,6 +32,16 @@ En **Modelos**, pulsa Instalar, lee los límites de uso y acéptalos. Es lo úni
 
 Puedes detener la descarga o apagar el equipo: al pulsar Instalar otra vez, continúa donde se quedó.
 
+### Si ya los tienes descargados
+
+Pulsa **Ya los tengo descargados**, acepta los límites y elige la carpeta donde están, por ejemplo la de modelos de ComfyUI. También se busca en sus subcarpetas.
+
+- Solo sirven las versiones exactas que usa VideoForja, aunque el archivo tenga otro nombre. Al terminar verás cuáles se reconocieron y cuáles faltan.
+- Tus archivos no se modifican. En el mismo disco que VideoForja no ocupan más espacio; desde otro disco se copian.
+- Después pulsa **Instalar**: descarga lo que falte y añade los programas que usan los modelos.
+
+![Modelos reconocidos en una carpeta, con lo que falta por descargar](../manual/imagenes/modelos-propios.webp)
+
 «Medir» genera un clip de verdad y anota cuánto tarda. Sin esa medición, Crear muestra «Sin medir» en vez de una estimación.
 
 ![Pantalla Modelos, con los límites de uso y las mediciones](../manual/imagenes/modelos.webp)
@@ -112,13 +122,18 @@ Elige el formato en el panel **Exportar** del editor, o en la pantalla Unir:
 - **MP4, H.265:** ocupa menos, pero algunos equipos antiguos no lo abren.
 - **WebM:** para páginas web. Es el más lento.
 
-El video se guarda en `datos\exportados`, dentro de la carpeta de VideoForja, o donde elijas con «Guardar como…». Si contiene algo generado con IA, sus datos lo indican.
+El video se guarda en `datos\exportados`, dentro de la carpeta de VideoForja. Para guardar uno en otro sitio, usa «Guardar como…».
+
+Para cambiar la carpeta de todos los videos nuevos, pulsa **Cambiar carpeta** en Crear, en Unir o en el panel Exportar. Allí irán los videos terminados y, en la subcarpeta `clips`, los clips generados. Los que ya tenías se quedan donde están.
+
+Si contiene algo generado con IA, sus datos lo indican.
 
 ## 10. Si algo falla
 
 | Qué pasa | Qué hacer |
 |---|---|
 | Se fue la luz | Abre la aplicación y pulsa Continuar o Reintentar. Lo terminado se conserva. |
+| No se encuentra la carpeta de los videos | Conecta su disco, o elige otra carpeta en Crear, y pulsa Reintentar. Los clips no se pierden. |
 | Un clip va lentísimo | Cierra los programas que usen la tarjeta gráfica, como juegos u otras IA. |
 | Faltan las bibliotecas de Visual C++ | Instala [las de Microsoft](https://aka.ms/vs/17/release/vc_redist.x64.exe) y vuelve a abrir. |
 | La instalación menciona 7-Zip | Pasa en Windows 10: instala 7-Zip y pulsa Instalar otra vez. |

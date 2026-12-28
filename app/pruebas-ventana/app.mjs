@@ -1,5 +1,6 @@
 /** La aplicación de escritorio completa con el motor de prueba. Uso: node pruebas-ventana/app.mjs [carpeta de capturas] */
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { RAIZ, Ventana, dormir, hasta, vive } from "./ventana.mjs";
@@ -12,6 +13,7 @@ const exige = (ok, texto, extra = "") => {
 };
 const datos = mkdtempSync(join(tmpdir(), "videoforja ñ "));
 writeFileSync(join(datos, "sin-instalar"), "");
+const videos = mkdtempSync(join(tmpdir(), "videos ñ "));
 const v = new Ventana(datos);
 const foto = async (n) => capturas && (await v.pag.screenshot({ path: join(capturas, `${n}.png`), fullPage: true }));
 const axe = readFileSync(join(RAIZ, "app/node_modules/axe-core/axe.min.js"), "utf8");
@@ -41,7 +43,19 @@ try {
   await v.abrir();
   exige(await rol("button", "Ir a Modelos").waitFor({ timeout: 5000 }).then(() => true, () => false), "sin modelo instalado, Crear lo explica");
   await rol("button", "Ir a Modelos").click();
-  await rol("button", "Instalar", true).click();
+  const mios = join(datos, "mis modelos ñ");
+  mkdirSync(join(mios, "otra"), { recursive: true });
+  writeFileSync(join(mios, "otra", "con otro nombre.dat"), "2".repeat(1500000));
+  writeFileSync(join(mios, "tres.bin"), "otra versión");
+  await rol("button", "Ya los tengo descargados").first().click();
+  await v.pag.getByLabel(/He leído los límites/).check();
+  const cuadro = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(RAIZ, "app/pruebas-ventana/elegir_archivo.ps1"), "-Proceso", String(v.p.pid), "-Ruta", mios], { stdio: "inherit" });
+  await rol("button", "Elegir carpeta").click();
+  await v.pag.getByText("Se reconoció 1 archivo").waitFor({ timeout: 25000 });
+  exige(cuadro.exitCode === 0 && existsSync(join(datos, "raiz/modelos/dos.bin")), "aprovecha un modelo elegido en el cuadro de Windows");
+  exige(await v.pag.getByText(/otra versión y no sirven: tres.bin/).isVisible(), "avisa de los que son otra versión");
+  await revisar("modelos-reconocidos");
+  await rol("button", "Instalar", true).first().click();
   exige(await rol("button", "Descargar e instalar").isDisabled(), "no instala sin aceptar las licencias");
   await v.pag.getByLabel(/He leído los límites/).check();
   await rol("button", "Descargar e instalar").click();
@@ -53,6 +67,11 @@ try {
   await revisar("modelos");
   await rol("button", "Crear", true).click();
 
+  const otro = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(RAIZ, "app/pruebas-ventana/elegir_archivo.ps1"), "-Proceso", String(v.p.pid), "-Ruta", videos], { stdio: "inherit" });
+  await rol("button", "Cambiar carpeta").click();
+  await rol("button", "Usar la de VideoForja").waitFor({ timeout: 25000 });
+  exige(otro.exitCode === 0 && (await v.estado()).carpeta.elegida, "elige dónde guardar los videos en el cuadro de Windows");
+
   await rol("textbox", "Qué se ve").fill("un mar lento");
   await v.pag.getByText("5 s", { exact: true }).click();
   await rol("textbox", "Qué se ve").press("Control+Enter");
@@ -63,7 +82,8 @@ try {
 
   // Cierre a la fuerza de toda la aplicación.
   const hecho = (await v.estado()).trabajos.find((t) => t.id === id).clips[0].resultado;
-  const clip = join(datos, "clips", hecho.archivo);
+  const clip = hecho.archivo; // completa: está en la carpeta elegida
+  exige(clip.startsWith(videos), "los clips van a la carpeta elegida", clip);
   const antes = statSync(clip).mtimeMs;
   const servicio = v.conexion().pid;
   await v.matar();
@@ -145,5 +165,6 @@ try {
   if (vive(v.p.pid)) await v.matar();
   await dormir(2500);
   rmSync(datos, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  rmSync(videos, { recursive: true, force: true });
 }
 process.exit(mal ? 1 : 0);

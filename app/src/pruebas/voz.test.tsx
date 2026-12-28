@@ -84,7 +84,7 @@ test("el sonido separado de una pista de voz sigue siendo voz", () => {
   expect(r.pistas.find((x) => x.id === r.clips.find((c) => c.id === id)!.pista)).toMatchObject({ tipo: "sonido", voz: true });
 });
 
-const ficha = (faltas: FichaVoz["faltas"] = []): FichaVoz => ({ id: "voz", nombre: "Subtítulos y voces", licencias: [], limites: ["Cita Sharvard."], faltas, idiomas: ["auto"], voces: [{ id: "a", nombre: "Ana", citar: "Corpus Ana, CC BY" }, { id: "b", nombre: "Beto", citar: null }] });
+const ficha = (faltas: FichaVoz["faltas"] = []): FichaVoz => ({ id: "voz", nombre: "Subtítulos y voces", licencias: [], por_descargar: 0, limites: ["Cita Sharvard."], faltas, idiomas: ["auto"], voces: [{ id: "a", nombre: "Ana", citar: "Corpus Ana, CC BY" }, { id: "b", nombre: "Beto", citar: null }] });
 async function abrir(faltas: FichaVoz["faltas"] = []) {
   const s = montarServicio(estadoBase());
   const disco = { doc: montaje() };

@@ -8,7 +8,7 @@ import type { EstadoServicio, Motor } from "../servicio/tipos";
 import { estadoBase, montarServicio, motor, trabajo } from "./servicioFalso";
 
 const p = vi.hoisted(() => ({
-  conectar: vi.fn(), elegirImagen: vi.fn(), mostrarClip: vi.fn(async () => {}), mostrarRegistro: vi.fn(async () => {}), cerrarVentana: vi.fn(async () => {}),
+  conectar: vi.fn(), elegirCarpeta: vi.fn(), elegirImagen: vi.fn(), mostrarClip: vi.fn(async () => {}), mostrarRegistro: vi.fn(async () => {}), cerrarVentana: vi.fn(async () => {}),
   soltar: null as null | ((r: string[]) => void), avisarCierre: null as null | (() => boolean),
 }));
 vi.mock("../servicio/plataforma", () => ({
@@ -138,11 +138,48 @@ test("Modelos: no instala sin aceptar las licencias y muestra la descarga", asyn
   s.respuestas["POST /motores/k/instalar"] = () => ({});
   await s.u.click(ir);
   expect(pedido(s, "/motores/k/instalar")!.cuerpo).toEqual({ acepta_licencias: true });
-  act(() => s.evento({ tipo: "instalacion", motor: "k", etapa: "Descargando", paso: 3.2e9, de: 6.4e9, estado: "en_marcha", error: null }));
+  act(() => s.evento({ tipo: "instalacion", motor: "k", que: "instalar", resumen: null, etapa: "Descargando", paso: 3.2e9, de: 6.4e9, estado: "en_marcha", error: null }));
   expect(screen.getByRole("progressbar", { name: "Descarga" }).getAttribute("aria-valuenow")).toBe("50");
   expect(boton("Detener")).toBeTruthy();
   await s.u.click(screen.getByRole("checkbox", { name: "Solo con sonido" }));
   expect(screen.queryByText("Wan 2.2 5B")).toBeNull();
+});
+
+test("Modelos: usa los archivos que la persona ya tiene", async () => {
+  const s = await abrir(estadoBase(), [{ ...motor, por_descargar: 3.2e9, faltas: [{ causa: "No está instalado.", que_hacer: "Instálalo.", instalar: true }] }]);
+  await s.u.click(boton("Ir a Modelos"));
+  expect(screen.getByText(/^Faltan 3,2 GB/)).toBeTruthy();
+  await s.u.click(boton("Ya los tengo descargados"));
+  expect((boton("Elegir carpeta") as HTMLButtonElement).disabled).toBe(true);
+  await s.u.click(within(screen.getByRole("dialog")).getByRole("checkbox"));
+  p.elegirCarpeta.mockResolvedValue("D:\\modelos");
+  s.respuestas["POST /motores/k/aprovechar"] = () => ({});
+  await s.u.click(boton("Elegir carpeta"));
+  expect(pedido(s, "/motores/k/aprovechar")!.cuerpo).toEqual({ acepta_licencias: true, carpeta: "D:\\modelos" });
+  const base = { tipo: "instalacion" as const, motor: "k", que: "buscar" as const, error: null };
+  act(() => s.evento({ ...base, etapa: "Comprobando x", paso: 1, de: 4, estado: "en_marcha", resumen: null }));
+  expect(screen.getByRole("progressbar", { name: "Comprobación" })).toBeTruthy();
+  act(() => s.evento({ ...base, etapa: "Búsqueda completa", paso: null, de: null, estado: "terminada", resumen: { encontrados: ["Pesos"], faltan: ["Voz"], distintos: ["clip.bin"] } }));
+  expect(screen.getByText(/Se reconocieron 1 archivo|Se reconoció 1 archivo/)).toBeTruthy();
+  expect(screen.getByText(/otra versión y no sirven: clip.bin/)).toBeTruthy();
+  expect(boton("Instalar")).toBeTruthy();
+});
+
+test("elige dónde guardar los videos y vuelve a la carpeta de siempre", async () => {
+  const s = await abrir(estadoBase());
+  const c = within(screen.getByRole("region", { name: "Carpeta de los videos" }));
+  expect(c.queryByRole("button", { name: "Usar la de VideoForja" })).toBeNull();
+  s.respuestas["POST /carpeta"] = () => ({});
+  p.elegirCarpeta.mockResolvedValue(null);
+  await s.u.click(c.getByRole("button", { name: "Cambiar carpeta" }));
+  expect(pedido(s, "/carpeta")).toBeUndefined();
+  p.elegirCarpeta.mockResolvedValue("D:\\Mis videos");
+  await s.u.click(c.getByRole("button", { name: "Cambiar carpeta" }));
+  expect(pedido(s, "/carpeta")!.cuerpo).toEqual({ ruta: "D:\\Mis videos" });
+  act(() => s.evento({ tipo: "carpeta", ruta: "D:\\Mis videos", elegida: true, disponible: false }));
+  expect(c.getByRole("alert").textContent).toContain("Conecta su disco");
+  await s.u.click(c.getByRole("button", { name: "Usar la de VideoForja" }));
+  expect(s.pedidos.filter((x) => x.ruta === "/carpeta").at(-1)!.cuerpo).toEqual({ ruta: null });
 });
 
 test("no ofrece instalar en una GPU que no sirve", async () => {

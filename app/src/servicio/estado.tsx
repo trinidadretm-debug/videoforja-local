@@ -18,6 +18,8 @@ export function reducir(s: EstadoServicio | null, e: Evento): EstadoServicio | n
       return { ...s, progreso: e };
     case "instalacion":
       return { ...s, instalacion: e };
+    case "carpeta":
+      return { ...s, carpeta: e };
     case "transcripcion":
       return { ...s, transcripcion: e };
     case "medio":

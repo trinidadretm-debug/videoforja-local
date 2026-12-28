@@ -16,6 +16,7 @@ public static class Cuadro {
   // Al guardar, el nombre está más adentro que al abrir.
   public static IntPtr Nombre(IntPtr d) {
     IntPtr r = GetDlgItem(d, 1148);
+    if (r == IntPtr.Zero) r = GetDlgItem(d, 1152); // al elegir una carpeta
     if (r != IntPtr.Zero || d == IntPtr.Zero) return r;
     EnumChildWindows(d, (h, l) => { var s = new StringBuilder(64); GetClassName(h, s, 64);
       if (GetDlgCtrlID(h) == 1001 && s.ToString() == "Edit") { r = h; return false; } return true; }, IntPtr.Zero);
@@ -38,6 +39,6 @@ for ($i = 0; $i -lt 60; $i++) {
 if ($n -eq 0 -or $b -eq 0) { Write-Error 'No apareció el cuadro'; exit 1 }
 Start-Sleep -Milliseconds 800
 # Se escribe como lo haría una persona: reemplazando la selección, para que el cuadro note el cambio.
-if ([Cuadro]::GetDlgItem($d, 1148) -eq 0) { [void][Cuadro]::PostMessage($n, 0x00B1, 0, -1); Start-Sleep -Milliseconds 200; [void][Cuadro]::SendMessage($n, 0x00C2, 1, $Ruta) }  # EM_SETSEL, EM_REPLACESEL
+if ([Cuadro]::GetDlgItem($d, 1148) -eq 0 -and [Cuadro]::GetDlgItem($d, 1152) -eq 0) { [void][Cuadro]::PostMessage($n, 0x00B1, 0, -1); Start-Sleep -Milliseconds 200; [void][Cuadro]::SendMessage($n, 0x00C2, 1, $Ruta) }  # EM_SETSEL, EM_REPLACESEL
 else { [void][Cuadro]::SendMessage($n, 0x000C, 0, $Ruta) }  # WM_SETTEXT
 [void][Cuadro]::PostMessage($b, 0x00F5, 0, 0)       # BM_CLICK

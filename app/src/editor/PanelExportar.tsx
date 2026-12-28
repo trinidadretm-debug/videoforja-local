@@ -1,3 +1,4 @@
+import { Carpeta } from "../componentes/Carpeta";
 import { useEffect, useState } from "react";
 import { CajaFallo, Opciones } from "../componentes/basicos";
 import { Exportaciones } from "../componentes/Exportaciones";
@@ -61,6 +62,7 @@ export function PanelExportar({ id, doc, medios }: { id: number; doc: Documento;
         <button type="button" className="boton-principal flex-1" disabled={ocupado || !total(doc) || faltan > 0} onClick={() => lanzar(false)}>{ocupado ? "Preparando…" : "Exportar video"}</button>
         <button type="button" className="boton" disabled={ocupado || !total(doc) || faltan > 0} onClick={() => lanzar(true)}>Guardar como…</button>
       </div>
+      <Carpeta />
       <Exportaciones />
     </div>
   );

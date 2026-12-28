@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from ..rutas import RAIZ
+
 Avisar = Callable[..., None]  # avisar(etapa, paso=None, de=None)
 
 
@@ -34,6 +36,7 @@ class VideoEngine(ABC):
     vram_libre_mib: int = 0  # con menos VRAM libre al empezar, se avisa de que irá lento
     con_sonido: bool
     con_imagen_inicial: bool
+    raiz: Path = RAIZ  # de donde cuelgan los destinos de `archivos`
     tamanos: dict[tuple[str, str], tuple[int, int]]  # (formato, calidad) -> (ancho, alto)
 
     @abstractmethod
@@ -48,6 +51,10 @@ class VideoEngine(ABC):
 
     @abstractmethod
     def licencias(self) -> list[dict]: ...
+
+    def archivos(self) -> list[dict]:
+        """Lo que se descarga, como en los manifiestos. Se puede aprovechar si la persona ya lo tiene."""
+        return []
 
     @abstractmethod
     async def install(self, avisar: Avisar) -> None:

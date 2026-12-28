@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import carpeta
 from .bd import BaseDatos
 from .cola import recuperacion
 from .cola.almacen import Almacen
@@ -28,8 +29,10 @@ from .equipo import Monitor, detectar
 from .errores import ErrorUsuario
 from .medios.archivos import COPIA, importar_imagen, limpiar_entradas, miniatura
 from .medios.verificar import comprobar_clip
+from .motores.aprovechar import aprovechar, validar_carpeta
 from .motores.base import VideoEngine
-from .rutas import Datos
+from .motores.instalador import por_descargar
+from .rutas import RAIZ, Datos
 from .union.almacen import MIMES, Uniones
 from .union.exportador import Exportador
 from .union.plan import MAX_ELEMENTOS, planear
@@ -160,6 +163,14 @@ class Instalar(Modelo):
     acepta_licencias: Literal[True]
 
 
+class Aprovechar(Instalar):
+    carpeta: str = Field(min_length=1, max_length=1000)
+
+
+class Carpeta(Modelo):
+    ruta: str | None = Field(min_length=1, max_length=1000)  # None: la de siempre
+
+
 class Difusor:
     """Reparte los eventos. Un cliente que no los lee se desconecta y vuelve a pedir el estado."""
 
@@ -283,7 +294,8 @@ def crear_app(datos: Datos, motores: list[VideoEngine], token: str, apagar: Call
     def estado() -> dict:
         return dict(tipo="estado", equipo=s.monitor.equipo, medicion={**s.monitor.muestra, "motor_abierto": motor_abierto()}, cola=cola(),
                     progreso=s.trabajador.progreso, trabajos=s.almacen.trabajos(), recuperacion=ver_recuperacion(),
-                    exportaciones=s.uniones.exportaciones(), avance=s.exportador.avance, instalacion=s.instalacion, aviso=s.aviso, transcripcion=s.estudio.actual)
+                    exportaciones=s.uniones.exportaciones(), avance=s.exportador.avance, instalacion=s.instalacion, aviso=s.aviso, transcripcion=s.estudio.actual,
+                    carpeta=carpeta.ver(s.almacen.bd, datos))
 
     def ver_recuperacion() -> dict:
         return dict(pendiente=s.almacen.ajuste(recuperacion.PENDIENTE), **s.recuperado)
@@ -296,37 +308,54 @@ def crear_app(datos: Datos, motores: list[VideoEngine], token: str, apagar: Call
     async def _estado():
         return estado()
 
+    @r.post("/carpeta")
+    async def _carpeta(p: Carpeta):
+        await asyncio.to_thread(carpeta.elegir, s.almacen.bd, datos, p.ruta)
+        difusor.publicar(vista := carpeta.ver(s.almacen.bd, datos))
+        return vista
+
     @r.get("/motores")
     async def _motores():
         return [dict(id=m.id, nombre=m.nombre, con_sonido=m.con_sonido, con_imagen_inicial=m.con_imagen_inicial, fps=m.fps,
                      segundos_por_clip=round(m.fotogramas_por_clip / m.fps, 3), licencias=m.licencias(), limites=m.limites(),
+                     por_descargar=por_descargar(m.archivos(), m.raiz),
                      tamanos=[dict(formato=f, calidad=c, ancho=w, alto=h) for (f, c), (w, h) in m.tamanos.items()],
                      faltas=m.check_requirements(s.monitor.equipo)) for m in motores]
 
     @r.post("/motores/{id_}/instalar", status_code=202)
     async def _instalar(id_: str, _: Instalar):
-        instalar = s.estudio.instalar if id_ == "voz" else motor_de(id_).install
+        return empezar(id_, "instalar", s.estudio.instalar if id_ == "voz" else motor_de(id_).install)
+
+    @r.post("/motores/{id_}/aprovechar", status_code=202)
+    async def _aprovechar(id_: str, p: Aprovechar):
+        """Usa los archivos que la persona ya tiene en una carpeta; lo que falte se instala aparte."""
+        archivos, raiz = (s.estudio.manifiesto["archivos"], RAIZ) if id_ == "voz" else (motor_de(id_).archivos(), motor_de(id_).raiz)
+        origen = await asyncio.to_thread(validar_carpeta, p.carpeta)
+        return empezar(id_, "buscar", lambda avisar: aprovechar(archivos, origen, raiz, avisar))
+
+    def empezar(id_: str, que: Literal["instalar", "buscar"], hacer: Callable) -> dict:
+        nombre, mal = ("Instalación", "No se instaló") if que == "instalar" else ("Búsqueda", "No se terminó de buscar")
         if s.trabajador.activo or s.trabajador.ocupado:
             raise ErrorUsuario("Hay un trabajo o una instalación en marcha.", "Espera a que termine.", codigo=409)
         s.trabajador.instalando = True
 
-        def avisar(etapa: str, paso=None, de=None, estado="en_marcha", error=None) -> None:
-            s.instalacion = dict(tipo="instalacion", motor=id_, etapa=etapa, paso=paso, de=de, estado=estado, error=error)
+        def avisar(etapa: str, paso=None, de=None, estado="en_marcha", error=None, resumen=None) -> None:
+            s.instalacion = dict(tipo="instalacion", motor=id_, que=que, resumen=resumen, etapa=etapa, paso=paso, de=de, estado=estado, error=error)
             difusor.publicar(s.instalacion)
 
         async def tarea() -> None:
             try:
-                await instalar(avisar)
-                avisar("Instalación completa", estado="terminada")
+                resumen = await hacer(avisar)
+                avisar(f"{nombre} completa", estado="terminada", resumen=resumen)
             except asyncio.CancelledError:
-                avisar("Instalación detenida", estado="cancelada")
+                avisar(f"{nombre} detenida", estado="cancelada")
             except ErrorUsuario as e:
-                log.error("Instalación: %s %s", e.causa, e.detalle)
-                avisar("No se instaló", estado="error", error=e.publico())
+                log.error("%s: %s %s", nombre, e.causa, e.detalle)
+                avisar(mal, estado="error", error=e.publico())
             except Exception:
-                log.exception("Instalación")
-                avisar("No se instaló", estado="error", error=dict(
-                    causa="Hubo un fallo inesperado al instalar.", que_hacer="Vuelve a intentarlo; continúa donde se quedó."))
+                log.exception(nombre)
+                avisar(mal, estado="error", error=dict(
+                    causa="Hubo un fallo inesperado.", que_hacer="Vuelve a intentarlo; continúa donde se quedó."))
             finally:
                 s.trabajador.instalando = False
                 avisar_cola()
@@ -479,6 +508,8 @@ def crear_app(datos: Datos, motores: list[VideoEngine], token: str, apagar: Call
 
     def video_de(id_: int):
         ruta = s.almacen.archivo(s.almacen.clip(id_))
+        if ruta and not ruta.parent.is_dir():
+            raise ErrorUsuario(f"No se encuentra la carpeta de este clip: {ruta.parent}.", "Conecta su disco y vuelve a intentarlo.", codigo=404)
         if not ruta or not ruta.is_file():
             raise ErrorUsuario("Este clip todavía no tiene video.", "Espera a que termine o vuelve a generarlo.", codigo=404)
         return ruta

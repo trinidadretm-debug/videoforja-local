@@ -1,3 +1,4 @@
+import { Carpeta } from "../componentes/Carpeta";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Aviso, CajaFallo, Opciones } from "../componentes/basicos";
 import { Exportaciones } from "../componentes/Exportaciones";
@@ -221,7 +222,7 @@ export function Unir({ abrirEnEditor }: { abrirEnEditor: (id: number) => void })
             >
               Abrir en el editor
             </button>
-            <p className="text-sm text-suave">Unir y exportar guarda en la carpeta datos\exportados.</p>
+            <Carpeta />
           </div>
           <Exportaciones ver={(e) => ponerEnVista({ url: cliente.direccion(e.url!), titulo: e.nombre, duracion: e.resultado!.duracion })} />
         </section>

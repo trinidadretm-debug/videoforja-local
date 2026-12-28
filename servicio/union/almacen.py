@@ -9,6 +9,7 @@ import secrets
 import time
 from pathlib import Path, PureWindowsPath
 
+from .. import carpeta
 from ..bd import BaseDatos
 from ..errores import ErrorUsuario
 from ..medios.archivos import de_red
@@ -57,7 +58,7 @@ class Uniones:
 
     def _medio(self, ruta: Path, clip: dict | None, admite_sonido: bool = False, propio: bool = False) -> dict:
         st = ruta.stat()
-        guardada = ruta.relative_to(self.datos.raiz).as_posix() if clip or propio else str(ruta)
+        guardada = ruta.relative_to(self.datos.raiz).as_posix() if (clip or propio) and ruta.is_relative_to(self.datos.raiz) else str(ruta)
         f = self.bd.con.execute("SELECT id FROM medios WHERE ruta=? AND bytes=? AND fecha=?", (guardada, st.st_size, st.st_mtime_ns)).fetchone()
         if f and (admite_sonido or self.sonda(f["id"])["video"]):
             return self.medio(f["id"])
@@ -149,9 +150,10 @@ class Uniones:
     def destino_libre(self, base: str, extension: str) -> Path:
         base = re.sub(r"[^\w-]+", "-", base).strip("-")[:60] or "video"
         usados = {f["destino"].lower() for f in self.bd.con.execute("SELECT destino FROM exportaciones")}
+        destino = carpeta.elegida(self.bd) or self.datos.exportados
         n = 1
         while True:
-            ruta = self.datos.exportados / f"{base}{'' if n == 1 else f'-{n}'}{extension}"
+            ruta = destino / f"{base}{'' if n == 1 else f'-{n}'}{extension}"
             if not ruta.exists() and str(ruta).lower() not in usados:
                 return ruta
             n += 1

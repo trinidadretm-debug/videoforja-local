@@ -112,7 +112,8 @@ class Estudio:
                         dict(nombre="faster-whisper 1.2.1 y sus bibliotecas", licencia="MIT, BSD y Apache 2.0", bytes=95 * 10**6, origen="pypi.org/project/faster-whisper")],
                     limites=["La voz Sharvard usa la licencia CC BY 3.0: si publicas un video con ella, cita el corpus Sharvard.",
                              "Las voces son sintéticas: el video exportado queda marcado como generado con IA."],
-                    voces=[{k: v[k] for k in ("id", "nombre", "citar")} for v in VOCES], idiomas=list(IDIOMAS), faltas=self.faltas())
+                    voces=[{k: v[k] for k in ("id", "nombre", "citar")} for v in VOCES], idiomas=list(IDIOMAS), faltas=self.faltas(),
+                    por_descargar=instalador.por_descargar(self.manifiesto["archivos"]))
 
     async def instalar(self, avisar: Avisar) -> None:
         await instalador.instalar(MANIFIESTO, ["voz"], avisar)

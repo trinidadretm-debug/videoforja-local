@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -16,9 +17,17 @@ FALTA_ARCHIVO = json.dumps(dict(causa="El archivo del clip falta o está incompl
 
 def resultado_de(almacen: Almacen, ruta: Path, clip: dict, informe: dict, **extra) -> dict:
     v = informe["video"]
-    return dict(archivo=ruta.relative_to(almacen.carpeta).as_posix(), bytes=ruta.stat().st_size,
+    return dict(archivo=ruta.relative_to(almacen.carpeta).as_posix() if ruta.is_relative_to(almacen.carpeta) else str(ruta), bytes=ruta.stat().st_size,
                 semilla=clip["semilla"], ancho=v["ancho"], alto=v["alto"], fotogramas=v["fotogramas"],
                 verificacion=informe, **extra)
+
+
+def _guardado(almacen: Almacen, clip: dict, desde: float) -> Path | None:
+    """El video que se guardó justo antes del corte. Uno más viejo con ese nombre es de otra lista de trabajos."""
+    for ruta in (almacen.destino(clip), almacen.destino_interno(clip)):
+        if ruta.is_file() and ruta.stat().st_mtime >= desde - 2:
+            return ruta
+    return None
 
 
 def recuperar(almacen: Almacen, comprobar: Callable[..., dict]) -> dict:
@@ -28,8 +37,8 @@ def recuperar(almacen: Almacen, comprobar: Callable[..., dict]) -> dict:
         for clip in t["clips"]:
             if clip["estado"] == "generando":
                 # El corte pudo llegar entre guardar el video y anotarlo: si está completo, se aprovecha.
-                ruta = almacen.destino(clip)
-                r = comprobar(ruta, fotogramas=t["fotogramas"]) if ruta.is_file() else None
+                ruta = _guardado(almacen, clip, time.mktime(time.strptime(t["actualizado"], "%Y-%m-%dT%H:%M:%S")))
+                r = comprobar(ruta, fotogramas=t["fotogramas"]) if ruta else None
                 if r and r["correcto"]:
                     almacen.terminar_clip(clip["id"], resultado_de(almacen, ruta, clip, r, recuperado=True))
                 elif activo:
@@ -37,6 +46,9 @@ def recuperar(almacen: Almacen, comprobar: Callable[..., dict]) -> dict:
                         c.execute("UPDATE clips SET estado='pendiente' WHERE id=?", (clip["id"],))
             elif clip["estado"] == "terminado":
                 ruta = almacen.archivo(clip)
+                if not ruta.is_relative_to(almacen.carpeta) and not ruta.parent.parent.is_dir():
+                    log.warning("Su disco o carpeta no está conectado: %s", ruta)  # no se da por perdido
+                    continue
                 completo = ruta.is_file() and ruta.stat().st_size == clip["resultado"]["bytes"]
                 if completo and activo:
                     completo = comprobar(ruta, fotogramas=clip["resultado"]["fotogramas"])["correcto"]

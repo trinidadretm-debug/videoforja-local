@@ -1,4 +1,5 @@
 /** Hace las capturas del manual y de la guía con la aplicación compilada y clips ya generados.
+ *  Compílala antes con --config src-tauri/prueba.json: así no choca con una VideoForja abierta.
  *  Uso: node pruebas-ventana/capturas.mjs <COPIA de una carpeta de datos> <carpeta de salida> */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
@@ -25,6 +26,8 @@ async function foto(nombre, entera = false) {
     scrollTo(0, 0);
     document.activeElement?.blur();
     for (const x of document.querySelectorAll("textarea")) x.spellcheck = false;
+    // Las imágenes se publican: una carpeta de ejemplo en vez de la de quien las hace.
+    for (const x of document.querySelectorAll("[aria-label='Carpeta de los videos'] span")) x.textContent = "D:\\VideoForja\\datos\\exportados";
   });
   await dormir(400);
   const png = join(salida, `${nombre}.png`);

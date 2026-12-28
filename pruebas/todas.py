@@ -5,7 +5,7 @@ from pathlib import Path
 aqui = Path(__file__).resolve().parent
 tareas = []
 for f in sorted(aqui.glob("test_*.py")):
-    if f.name in ("test_servicio.py", "test_unir.py", "test_exportar.py", "test_editor.py", "test_voz.py"):
+    if f.name in ("test_servicio.py", "test_unir.py", "test_exportar.py", "test_editor.py", "test_voz.py", "test_carpeta.py"):
         clase = ""
         for l in f.read_text(encoding="utf-8").splitlines():
             if m := re.match(r"class (\w+)", l): clase = m[1]

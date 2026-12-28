@@ -21,6 +21,8 @@ export function elegirImagen(): Promise<string | null> {
   });
 }
 
+export const elegirCarpeta = (title: string): Promise<string | null> => open({ title, multiple: false, directory: true });
+
 export function elegirVideos(): Promise<string[] | null> {
   return open({ title: "Añadir videos", multiple: true, directory: false, filters: [{ name: "Videos", extensions: ["mp4", "m4v", "mov", "mkv", "webm", "avi"] }] });
 }

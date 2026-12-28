@@ -1,5 +1,5 @@
 """Motor solo para pruebas: crea videos reales con FFmpeg. El servicio nunca lo carga."""
-import asyncio, subprocess, uuid
+import asyncio, hashlib, subprocess, uuid
 from servicio.errores import Cancelado, ErrorUsuario, FaltaVRAM
 from servicio.medios.verificar import BIN
 from servicio.motores.base import Generado, VideoEngine
@@ -10,10 +10,13 @@ class MotorDePrueba(VideoEngine):
     tamanos = {(f, "rapida"): t for f, t in (("16:9", (448, 256)), ("9:16", (256, 448)), ("1:1", (384, 384)))}
     def __init__(self, carpeta):
         self.falta = carpeta.parent / "sin-instalar"
-        self.carpeta, self.parar, self.pedidos, self.descargas = carpeta, False, [], 0
+        self.raiz = carpeta.parent / "raiz"; self.carpeta, self.parar, self.pedidos, self.descargas = carpeta, False, [], 0
     def check_requirements(self, equipo):
         return [dict(causa="El modelo no está instalado.", que_hacer="Instálalo.", instalar=True)] if self.falta.exists() else []
     def licencias(self): return [dict(nombre="Archivo de prueba", licencia="MIT", bytes=2 * 10**9, origen="ejemplo/prueba")]
+    def archivos(self):
+        a = lambda n, b: dict(nombre=n, destino=f"modelos/{n}", url=f"https://ejemplo/{n}", bytes=len(b), sha256=hashlib.sha256(b).hexdigest())
+        return [a("uno.bin", b"1" * 1500000), a("dos.bin", b"2" * 1500000), a("tres.bin", b"3" * 2500000)]
     def limites(self): return ["Solo para pruebas."]
     async def install(self, avisar):
         for i in range(20 if self.falta.exists() else 2):

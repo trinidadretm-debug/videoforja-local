@@ -9,6 +9,7 @@ import uuid
 from pathlib import Path
 from typing import Callable
 
+from .. import carpeta
 from ..equipo import Monitor
 from ..errores import Cancelado, ErrorUsuario, FaltaVRAM
 from ..medios.archivos import apartar, guardar, ultimo_fotograma
@@ -149,6 +150,11 @@ class Trabajador:
     async def _clip(self, motor: VideoEngine, t: dict, clip: dict) -> None:
         if shutil.disk_usage(self.datos.raiz).free < ESPACIO_MINIMO:
             raise ErrorUsuario("Queda menos de 2 GB libres en el disco.", "Libera espacio y pulsa Reintentar.")
+        if elegida := carpeta.elegida(self.almacen.bd):  # antes de generar, no después de esperar varios minutos
+            if not elegida.is_dir():
+                raise ErrorUsuario(f"No se encuentra la carpeta de los videos: {elegida}.", "Conecta su disco o elige otra carpeta en Crear, y pulsa Reintentar.")
+            if shutil.disk_usage(elegida).free < ESPACIO_MINIMO:
+                raise ErrorUsuario("Quedan menos de 2 GB libres en el disco de los videos.", "Libera espacio o elige otra carpeta en Crear, y pulsa Reintentar.")
         self.almacen.empezar_clip(clip["id"])
         self.cambio(t["id"])
         temporal: Path | None = None
@@ -209,8 +215,17 @@ class Trabajador:
             raise ErrorUsuario("El clip generado no es válido: " + " ".join(informe["problemas"]),
                                "Vuelve a generarlo con otra semilla o cambia la descripción.")
         destino = self.almacen.destino(clip)
-        await asyncio.to_thread(apartar, destino)
-        await asyncio.to_thread(guardar, generado.archivo, destino)
+        try:
+            await asyncio.to_thread(apartar, destino)
+            await asyncio.to_thread(guardar, generado.archivo, destino)
+        except OSError as e:
+            interno = self.almacen.destino_interno(clip)
+            if destino == interno:
+                raise
+            log.warning("No se pudo guardar en %s (%s): el clip se queda en la carpeta de datos", destino, e)
+            destino = interno
+            await asyncio.to_thread(apartar, destino)
+            await asyncio.to_thread(guardar, generado.archivo, destino)
         resultado = resultado_de(self.almacen, destino, clip, informe, segundos=round(segundos, 1), pico=pico,
                                  tiempos=generado.tiempos)
         medicion = dict(motor=motor.id, gpu=self.monitor.equipo["gpu"], ancho=p.ancho, alto=p.alto,

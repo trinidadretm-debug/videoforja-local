@@ -3,7 +3,8 @@ import { Barra, CajaFallo, Dialogo } from "../componentes/basicos";
 import { gb, gbDescarga, plural, tiempo } from "../formato";
 import { OTROS_MODELOS } from "../otrosModelos";
 import { useAccion, useServicio } from "../servicio/estado";
-import type { FilaMedicion, Ficha, Motor } from "../servicio/tipos";
+import { elegirCarpeta } from "../servicio/plataforma";
+import type { FilaMedicion, Ficha, Instalacion, Motor } from "../servicio/tipos";
 
 export function Modelos() {
   const { estado, motores, voz } = useServicio();
@@ -58,9 +59,10 @@ export function Modelos() {
 
 function Tarjeta({ ficha: motor, sobre, alTerminar, children }: { ficha: Ficha; sobre: string; alTerminar: string; children?: ReactNode }) {
   const { cliente, estado } = useServicio();
-  const [aceptar, ponerAceptar] = useState(false);
+  const [aceptar, ponerAceptar] = useState<"instalar" | "buscar" | null>(null);
   const { ocupado, fallo, hacer } = useAccion();
   const inst = estado.instalacion?.motor === motor.id ? estado.instalacion : null;
+  const buscando = inst?.que === "buscar";
   const instalando = inst?.estado === "en_marcha";
   const listo = !motor.faltas.length;
   const total = motor.licencias.reduce((n, l) => n + l.bytes, 0);
@@ -73,8 +75,9 @@ function Tarjeta({ ficha: motor, sobre, alTerminar, children }: { ficha: Ficha; 
           <p>{sobre}</p>
         </div>
         <div className="min-w-56 flex-[2] text-sm text-suave">
-          <p className={`text-[15px] font-semibold ${listo ? "text-bien" : "text-ambar"}`}>{instalando ? "Instalando" : listo ? "Instalado" : "No disponible todavía"}</p>
+          <p className={`text-[15px] font-semibold ${listo ? "text-bien" : "text-ambar"}`}>{instalando ? (buscando ? "Buscando tus archivos" : "Instalando") : listo ? "Instalado" : "No disponible todavía"}</p>
           <p>Descarga total de {gbDescarga(total)}</p>
+          {!listo && !instalando && motor.por_descargar < total * 0.98 && <p>{motor.por_descargar ? `Faltan ${falta(motor.por_descargar)} por descargar` : "Los modelos ya están; faltan los programas"}</p>}
         </div>
         {instalando ? (
           <button type="button" className="boton" disabled={ocupado} onClick={() => void hacer(() => cliente.hacer(`/motores/${motor.id}/instalar/cancelar`))}>
@@ -82,42 +85,81 @@ function Tarjeta({ ficha: motor, sobre, alTerminar, children }: { ficha: Ficha; 
           </button>
         ) : (
           !listo && motor.faltas.every((f) => f.instalar) && (
-            <button type="button" className="boton-principal" disabled={ocupado || trabajando} onClick={() => ponerAceptar(true)}>
-              Instalar
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className="boton" disabled={ocupado || trabajando} onClick={() => ponerAceptar("buscar")}>
+                Ya los tengo descargados
+              </button>
+              <button type="button" className="boton-principal" disabled={ocupado || trabajando} onClick={() => ponerAceptar("instalar")}>
+                Instalar
+              </button>
+            </div>
           )
         )}
       </div>
       {!listo && !instalando && motor.faltas.map((f) => <CajaFallo key={f.causa} fallo={f} />)}
       {instalando && (
         <div className="flex flex-col gap-2">
-          <p role="status">{inst.etapa}. Si se corta, continúa donde se quedó.</p>
+          <p role="status">{inst.etapa}.{!buscando && " Si se corta, continúa donde se quedó."}</p>
           {!!inst.de && inst.paso != null && (
             <>
-              <Barra valor={inst.paso / inst.de} etiqueta="Descarga" />
+              <Barra valor={inst.paso / inst.de} etiqueta={buscando ? "Comprobación" : "Descarga"} />
               <p className="font-mono text-[13px] text-suave">{gbDescarga(inst.paso)} de {gbDescarga(inst.de)}</p>
             </>
           )}
         </div>
       )}
-      {inst?.estado === "terminada" && <p role="status" className="text-bien">Instalación completa. {alTerminar}</p>}
-      {inst?.estado === "cancelada" && !listo && <p role="status">Instalación detenida. Lo descargado se conserva.</p>}
+      {inst?.resumen && <Resumen r={inst.resumen} listo={listo} />}
+      {inst?.estado === "terminada" && !buscando && <p role="status" className="text-bien">Instalación completa. {alTerminar}</p>}
+      {inst?.estado === "cancelada" && !listo && <p role="status">{buscando ? "Búsqueda detenida. Lo ya reconocido se conserva." : "Instalación detenida. Lo descargado se conserva."}</p>}
       {inst?.error && <CajaFallo fallo={inst.error} conRegistro />}
       {fallo && <CajaFallo fallo={fallo} />}
       <Licencias motor={motor} />
       {children}
       {aceptar && (
         <DialogoLicencias
-          motor={motor} total={total} cerrar={() => ponerAceptar(false)}
-          instalar={() => {
-            ponerAceptar(false);
-            void hacer(() => cliente.hacer(`/motores/${motor.id}/instalar`, { acepta_licencias: true }));
+          motor={motor} buscar={aceptar === "buscar"} cerrar={() => ponerAceptar(null)}
+          seguir={() => {
+            ponerAceptar(null);
+            void hacer(async () => {
+              if (aceptar === "instalar") return void (await cliente.hacer(`/motores/${motor.id}/instalar`, { acepta_licencias: true }));
+              const carpeta = await elegirCarpeta("Carpeta con los modelos");
+              if (carpeta) await cliente.hacer(`/motores/${motor.id}/aprovechar`, { acepta_licencias: true, carpeta });
+            });
           }}
         />
       )}
     </article>
   );
 }
+
+const falta = (bytes: number) => (bytes < 1e8 ? "menos de 0,1 GB" : gbDescarga(bytes));
+
+function Resumen({ r, listo }: { r: NonNullable<Instalacion["resumen"]>; listo: boolean }) {
+  return (
+    <div role="status" className="flex flex-col gap-2">
+      <p className={`font-semibold ${r.encontrados.length ? "text-bien" : "text-ambar"}`}>
+        {r.encontrados.length ? `${r.encontrados.length === 1 ? "Se reconoció" : "Se reconocieron"} ${plural(r.encontrados.length, "archivo", "archivos")}, sin descargar nada.` : r.faltan.length ? "No se reconoció ningún archivo en esa carpeta." : "Ya tenías todos los modelos."}
+      </p>
+      {!!r.encontrados.length && <Lista cosas={r.encontrados} />}
+      {!!r.distintos.length && <p>Estos se llaman igual, pero son otra versión y no sirven: {r.distintos.join(", ")}.</p>}
+      {!!r.faltan.length && (
+        <details>
+          <summary className="flex min-h-11 items-center underline underline-offset-3 hover:text-ambar">Ver lo que falta ({r.faltan.length})</summary>
+          <Lista cosas={r.faltan} />
+        </details>
+      )}
+      {!listo && <p>{r.faltan.length ? "Elige otra carpeta o pulsa Instalar: solo se descarga lo que falta." : "Pulsa Instalar para añadir los programas que los usan."}</p>}
+    </div>
+  );
+}
+
+const Lista = ({ cosas }: { cosas: string[] }) => (
+  <ul className="list-disc space-y-1 pl-5">
+    {cosas.map((c) => (
+      <li key={c}>{c}</li>
+    ))}
+  </ul>
+);
 
 function Limites({ motor }: { motor: Ficha }) {
   if (!motor.limites.length) return null;
@@ -170,12 +212,19 @@ function Licencias({ motor }: { motor: Ficha }) {
   );
 }
 
-function DialogoLicencias({ motor, total, cerrar, instalar }: { motor: Ficha; total: number; cerrar: () => void; instalar: () => void }) {
+function DialogoLicencias({ motor, buscar, cerrar, seguir }: { motor: Ficha; buscar: boolean; cerrar: () => void; seguir: () => void }) {
   const [si, ponerSi] = useState(false);
   return (
-    <Dialogo titulo={`Instalar ${motor.nombre}`} cerrar={cerrar}>
+    <Dialogo titulo={buscar ? `Usar tus archivos de ${motor.nombre}` : `Instalar ${motor.nombre}`} cerrar={cerrar}>
       <div className="flex flex-col gap-4">
-        <p>Se descargan hasta {gbDescarga(total)} de fuentes oficiales y se comprueba cada archivo. Lo que ya esté en el disco no se repite.</p>
+        {buscar ? (
+          <>
+            <p>Elige la carpeta donde los tienes, por ejemplo la de modelos de ComfyUI. Se busca también en sus subcarpetas y tus archivos no se modifican.</p>
+            <p>Solo sirven las versiones exactas de la tabla, aunque tengan otro nombre. En el mismo disco que VideoForja no ocupan más espacio; desde otro disco se copian.</p>
+          </>
+        ) : (
+          <p>{motor.por_descargar ? `Se descargan ${falta(motor.por_descargar)} de modelos de fuentes oficiales y se comprueba cada archivo.` : "Los modelos ya están en el disco."} También se instalan los programas que los usan, y para eso hace falta internet.</p>
+        )}
         <Limites motor={motor} />
         <TablaLicencias motor={motor} />
         <label className="flex min-h-11 items-center gap-2.5">
@@ -184,7 +233,7 @@ function DialogoLicencias({ motor, total, cerrar, instalar }: { motor: Ficha; to
         </label>
         <div className="flex flex-wrap justify-end gap-3">
           <button type="button" className="boton" onClick={cerrar}>Cancelar</button>
-          <button type="button" className="boton-principal" disabled={!si} onClick={instalar}>Descargar e instalar</button>
+          <button type="button" className="boton-principal" disabled={!si} onClick={seguir}>{buscar ? "Elegir carpeta" : "Descargar e instalar"}</button>
         </div>
       </div>
     </Dialogo>

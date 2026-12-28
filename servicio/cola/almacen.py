@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import time
 from pathlib import Path
 from statistics import median
 
+from .. import carpeta
 from ..bd import BaseDatos
 from ..errores import ErrorUsuario
 
@@ -51,9 +53,17 @@ class Almacen:
         return [t for t in self.trabajos() if t["estado"] in estados]
 
     def destino(self, clip: dict) -> Path:
+        """En la carpeta elegida, con un nombre que se entienda desde el Explorador."""
+        if not (elegida := carpeta.elegida(self.bd)):
+            return self.destino_interno(clip)
+        nombre = re.sub(r"[^\w-]+", "-", self.trabajo(clip["trabajo"])["ve"][:40]).strip("-")
+        return elegida / "clips" / f"{clip['trabajo']:05d}-{nombre}".rstrip("-") / f"{clip['indice'] + 1:03d}-v{clip['version']}.mp4"
+
+    def destino_interno(self, clip: dict) -> Path:
         return self.carpeta / f"{clip['trabajo']:05d}" / f"{clip['indice'] + 1:03d}-v{clip['version']}.mp4"
 
     def archivo(self, clip: dict) -> Path | None:
+        """El resultado guarda una ruta completa si está fuera de la carpeta de datos."""
         return self.carpeta / clip["resultado"]["archivo"] if clip["resultado"] else None
 
     def ajuste(self, clave: str) -> bool:

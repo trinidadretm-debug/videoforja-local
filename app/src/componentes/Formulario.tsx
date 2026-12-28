@@ -4,6 +4,7 @@ import { ErrorServicio } from "../servicio/cliente";
 import { useAccion, useArchivo, useServicio } from "../servicio/estado";
 import { alArrastrar, elegirImagen } from "../servicio/plataforma";
 import type { Calidad, Estimacion, Formato, Motor } from "../servicio/tipos";
+import { Carpeta } from "./Carpeta";
 import { CajaFallo, Opciones } from "./basicos";
 
 interface Borrador {
@@ -184,6 +185,7 @@ export function Formulario({ visible, irAModelos, alCrear }: { visible: boolean;
           {hecho || "También con Ctrl + Entrar."}
         </p>
       </div>
+      <Carpeta />
     </form>
   );
 }

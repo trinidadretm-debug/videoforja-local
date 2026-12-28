@@ -2,7 +2,7 @@
 
 # VideoForja Local
 
-Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.0.0.
+Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.1.0.
 
 **[Descargar el instalador](../../releases/latest)** · **[Guía de uso con capturas](docs/GUIA.md)**
 
@@ -88,7 +88,8 @@ Esa es la compilación sin instalar. La aplicación abre y cierra el servicio lo
 y semilla, y pulsa Generar video o Ctrl + Entrar.
 
 - Más de 5 s se divide en clips. Cada uno empieza en el último fotograma del anterior; la continuidad puede variar.
-  Al terminar el último, se unen solos en un archivo dentro de `datos/exportados`. Si rehaces un clip, se crea otro archivo unido.
+  Al terminar el último, se unen solos en un archivo dentro de `datos/exportados`, o en la carpeta que elijas con «Cambiar carpeta». Si rehaces un clip, se crea otro archivo unido.
+- «Cambiar carpeta» vale para los videos nuevos: los terminados van ahí y los clips, a su subcarpeta `clips`. Si el disco no está conectado, los clips no se dan por perdidos.
 - «Regenerar este clip» conserva la versión anterior en el disco. «Quitar» solo lo saca de la lista.
 - Lo que escribes se conserva al cerrar. Si algo quedó a medias, al abrir puedes continuar o cancelar lo que falta.
 
@@ -160,6 +161,8 @@ Cada petición lleva la cabecera `Authorization: Bearer <clave>`; en `/ws`, el p
 |---|---|
 | `GET /api/estado` | Equipo, mediciones, cola, trabajos y recuperación |
 | `GET /api/motores`, `POST /api/motores/{id}/instalar` | Modelos, licencias, requisitos e instalación |
+| `POST /api/motores/{id}/aprovechar` | Reconocer en una carpeta los modelos que ya se tienen, por tamaño y SHA-256 |
+| `POST /api/carpeta` | Dónde se guardan los videos nuevos; `null` vuelve a la carpeta de datos |
 | `GET /api/estimacion` | Tiempo y memoria según lo medido, o «Sin medir» |
 | `GET` y `POST /api/trabajos`, `GET /api/trabajos/{id}` | Ver y crear trabajos |
 | `POST /api/trabajos/{id}/cancelar`, `/reintentar` | Los clips terminados siempre se conservan |
@@ -255,7 +258,7 @@ node app/pruebas-ventana/voz.mjs
 `pruebas/real_instalador.py` instala, actualiza y desinstala de verdad en una carpeta temporal, en un minuto:
 
 ```powershell
-py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.0.0 instalador.exe"
+py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.1.0 instalador.exe"
 ```
 
 `app/pruebas-ventana/asistente.ps1` recorre las ventanas del instalador o del desinstalador como una persona, y `app/pruebas-ventana/manual.mjs` revisa el manual.
@@ -275,11 +278,11 @@ y necesita que `datos/prueba-fase2` no exista. Antes, cierra los programas que u
 motor/python-servicio/Scripts/python.exe pruebas/real_cierre_forzado.py
 ```
 
-### Qué se probó en la versión 1.0.0
+### Qué se probó en la versión 1.1.0
 
 En Windows 11, con RTX 3070 Ti de 8 GB, Ryzen 7 PRO 3700 y 48 GB de RAM (27/12/2026):
 
-- 109 pruebas del servicio, 43 de las pantallas, 2 de la parte en Rust y las de ventana: aplicación 29, unir 21, editor 33, voz 22, editor con clips reales 5.
+- 123 pruebas del servicio, 45 de las pantallas, 2 de la parte en Rust y las de ventana: aplicación 39, unir 21, editor 33, voz 22, editor con clips reales 5.
 - El instalador, con sus ventanas y en silencio: instalar en una carpeta con espacios y ñ, actualizar con la aplicación abierta, desinstalar conservando o borrando los modelos.
 - La aplicación instalada, sin usar el Python, Git ni FFmpeg del equipo: instalar los modelos, cortar y continuar, generar, exportar, mover la carpeta y cierre a la fuerza.
   Para no descargar otra vez 20 GB se enlazaron los archivos ya descargados; solo uno pequeño bajó de internet.
@@ -295,6 +298,8 @@ Auditoría del código y de las dependencias (27/12/2026). Se corrigió:
 
 Se consultaron en OSV las bibliotecas de Python, npm y Rust. Quedan avisos en piezas que no se usan aquí: `zbus` y `zvariant` (solo Linux) y, dentro de ComfyUI,
 `filelock`, `pillow` (ImageMath) y `transformers` (su servidor). ComfyUI solo atiende en `127.0.0.1` y se abre sin conexión.
+
+Los 18 archivos de modelos reales se reconocieron desde otra carpeta del mismo disco en 19 s, sin copiarlos. La copia desde otro disco se probó con archivos pequeños y simulando que no admite enlaces.
 
 Sin probar:
 

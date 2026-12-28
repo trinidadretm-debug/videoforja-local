@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import type { EstadoServicio, Evento, Motor, Trabajo } from "../servicio/tipos";
 
 export const motor: Motor = {
-  id: "k", nombre: "Kandinsky", con_sonido: true, con_imagen_inicial: true, segundos_por_clip: 5.042, fps: 24, faltas: [], limites: ["Solo uso no comercial."],
+  id: "k", nombre: "Kandinsky", con_sonido: true, con_imagen_inicial: true, segundos_por_clip: 5.042, fps: 24, faltas: [], por_descargar: 6.4e9, limites: ["Solo uso no comercial."],
   licencias: [{ nombre: "Pesos", licencia: "MIT", bytes: 6.4e9, origen: "huggingface.co/x" }],
   tamanos: (["16:9", "9:16", "1:1"] as const).flatMap((formato) => [
     { formato, calidad: "rapida" as const, ancho: 768, alto: 432 },
@@ -26,7 +26,7 @@ export function trabajo(id: number, estado: Trabajo["estado"], hechos = 0, total
 export const estadoBase = (): EstadoServicio => ({
   equipo: { marca: "NVIDIA", gpu: "RTX 3070 Ti", vram_total_mib: 8192, ram_total_mib: 49152 },
   medicion: { vram_mib: 1024, ram_mib: 20480, temperatura: 50, motor_abierto: false },
-  cola: { pausada: false, motivo: null, activo: null }, progreso: null, trabajos: [], instalacion: null, aviso: null, exportaciones: [], avance: null, transcripcion: null,
+  cola: { pausada: false, motivo: null, activo: null }, progreso: null, trabajos: [], instalacion: null, aviso: null, carpeta: { ruta: "C:\\VideoForja\\datos\\exportados", elegida: false, disponible: true }, exportaciones: [], avance: null, transcripcion: null,
   recuperacion: { pendiente: false, trabajos: [], clips_conservados: 0, clips_por_repetir: 0, archivos_incompletos: [] },
 });
 

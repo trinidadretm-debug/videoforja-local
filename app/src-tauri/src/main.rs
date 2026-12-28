@@ -11,7 +11,7 @@ fn conectar(servicio: State<Servicio>) -> Result<Conexion, Fallo> {
     servicio.conectar()
 }
 
-/// Muestra un clip en el Explorador. Solo acepta archivos de la carpeta de clips.
+/// Muestra un clip en el Explorador. Solo acepta videos guardados en este equipo.
 #[tauri::command(async)]
 fn mostrar_clip(servicio: State<Servicio>, archivo: String) -> Result<(), Fallo> {
     mostrar(servicio.clip(&archivo)?)

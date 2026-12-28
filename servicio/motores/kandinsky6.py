@@ -78,6 +78,9 @@ class Kandinsky6(VideoEngine):
     def licencias(self) -> list[dict]:
         return instalador.licencias(instalador.leer_manifiesto(MANIFIESTO))
 
+    def archivos(self) -> list[dict]:
+        return instalador.leer_manifiesto(MANIFIESTO)["archivos"]
+
     def limites(self) -> list[str]:
         return ["Solo uso no comercial: el decodificador de sonido de MMAudio usa la licencia CC BY-NC 4.0.",
                 "La licencia del decodificador de video de HunyuanVideo excluye la Unión Europea, el Reino Unido y Corea del Sur."]
