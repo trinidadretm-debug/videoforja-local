@@ -94,10 +94,14 @@ class Kandinsky6(VideoEngine):
             faltas.append(dict(causa="La GPU tiene menos de 8 GB de VRAM.",
                                que_hacer="Usa una GPU de 8 GB o más."))
         m = instalador.leer_manifiesto(MANIFIESTO)
-        completo = (instalador.modelos_completos(m)
+        con_modelos = instalador.modelos_completos(m)
+        completo = (con_modelos
                     and (COMFY / "python_embeded" / "python.exe").is_file()
                     and all((BASE_COMFY / "custom_nodes" / n["nombre"] / ".commit").is_file() for n in m["nodos"]))
-        if not completo:
+        if con_modelos and not completo:
+            faltas.append(dict(causa="Los modelos ya están. Falta instalar ComfyUI, el programa que los usa.",
+                               que_hacer="Pulsa Instalar en Modelos: no se vuelven a descargar los modelos.", instalar=True))
+        elif not completo:
             faltas.append(dict(causa="El modelo no está instalado o está incompleto.",
                                que_hacer="Instálalo; la descarga continúa donde se quedó.", instalar=True))
         return faltas

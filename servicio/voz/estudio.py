@@ -98,8 +98,11 @@ class Estudio:
     def faltas(self) -> list[dict]:
         if f := instalador.falta_visual_c():
             return f
-        if instalador.modelos_completos(self.manifiesto) and PYTHON.is_file() and (ENTORNO / ".requisitos").is_file():
+        con_modelos = instalador.modelos_completos(self.manifiesto)
+        if con_modelos and PYTHON.is_file() and (ENTORNO / ".requisitos").is_file():
             return []
+        if con_modelos:
+            return [dict(causa="Los modelos de voz ya están. Faltan los programas que los usan.", que_hacer="Pulsa Instalar en Modelos: no se vuelven a descargar los modelos.", instalar=True)]
         return [dict(causa="Los subtítulos automáticos y las voces no están instalados.", que_hacer="Instálalos en Modelos; la descarga continúa donde se quedó.", instalar=True)]
 
     def _exigir(self) -> None:

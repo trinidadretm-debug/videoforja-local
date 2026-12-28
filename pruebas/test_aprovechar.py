@@ -58,4 +58,12 @@ class Aprovechar(unittest.TestCase):
             i = s.hasta(lambda: (x := s.pedir("GET", "/api/estado")[1]["instalacion"])["estado"] != "en_marcha" and x)
             self.assertEqual((i["estado"], i["que"], i["resumen"]["encontrados"]), ("terminada", "buscar", ["uno.bin"])); self.assertEqual(s.pedir("GET", "/api/motores")[1][0]["por_descargar"], 4000000)
         finally: s.apagar()
+class Avisos(unittest.TestCase):
+    """Con los modelos ya en su sitio, el aviso dice que solo faltan los programas."""
+    def causa(self, modelos):
+        from servicio.motores import instalador, kandinsky6 as k
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(instalador, "modelos_completos", return_value=modelos), mock.patch.object(k, "COMFY", Path(d)), mock.patch.object(k, "BASE_COMFY", Path(d)):
+            return k.Kandinsky6(Path(d)).check_requirements(dict(marca="NVIDIA", gpu="x", vram_total_mib=8192))[-1]
+    def test_faltan_solo_los_programas(self): f = self.causa(True); self.assertIn("Falta instalar ComfyUI", f["causa"]); self.assertTrue(f["instalar"])
+    def test_faltan_los_modelos(self): self.assertIn("no está instalado", self.causa(False)["causa"])
 if __name__ == "__main__": unittest.main()
