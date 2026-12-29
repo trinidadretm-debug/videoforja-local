@@ -106,7 +106,8 @@ def main() -> int:
         instalar_voz()
         print("Instalación completa.")
         return 0
-    manifiesto = json.loads((RAIZ / "manifiestos" / "fase1.json").read_text(encoding="utf-8"))
+    nombre = next(iter(sys.argv[1:]), "fase1")  # fase1: Kandinsky; ltx23: LTX-2.3
+    manifiesto = json.loads((RAIZ / "manifiestos" / f"{nombre}.json").read_text(encoding="utf-8"))
     extraer(MOTOR / "descargas" / "ffmpeg.zip", MOTOR / "ffmpeg")
     extraer(MOTOR / "descargas" / "comfyui.7z", COMFY)
     (BASE / "custom_nodes").mkdir(parents=True, exist_ok=True)

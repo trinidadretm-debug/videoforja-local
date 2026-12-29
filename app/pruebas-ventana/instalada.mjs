@@ -1,6 +1,6 @@
 /** La aplicación ya instalada, como en un equipo sin Python, Git ni FFmpeg: instala los modelos, genera, edita, exporta y se muda de carpeta.
  *  Uso: node pruebas-ventana/instalada.mjs <carpeta donde se instaló> [capturas]
- *  Si se corta, se puede repetir con la misma carpeta. Para no descargar 20 GB otra vez, enlaza los archivos ya descargados en este proyecto, menos uno pequeño, que baja de internet. */
+ *  Si se corta, se puede repetir con la misma carpeta. Para no descargar 43 GB otra vez, enlaza los archivos ya descargados en este proyecto, menos uno pequeño, que baja de internet. */
 import { existsSync, linkSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { RAIZ, Ventana, dormir, hasta, vive } from "./ventana.mjs";
@@ -13,8 +13,8 @@ const exige = (ok, texto, extra) => {
   mal += !ok;
   console.log(`[${Math.round((Date.now() - inicio) / 1000)} s]`, ok ? "BIEN" : "MAL ", texto, extra === undefined ? "" : JSON.stringify(extra));
 };
-const BAJAR = "bigvgan_vocoder/config.json";
-for (const m of ["fase1", "voz"])
+const BAJAR = "es_MX-ald-medium.onnx.json";
+for (const m of ["ltx23", "voz"])
   for (const a of JSON.parse(readFileSync(join(RAIZ, `manifiestos/${m}.json`), "utf8")).archivos) {
     if (a.destino.endsWith(BAJAR) || a.destino.endsWith("ffmpeg.zip")) continue;
     mkdirSync(dirname(join(casa, a.destino)), { recursive: true });
@@ -51,8 +51,8 @@ try {
   await instalar("Subtítulos y voces", "voz");
   await hablar("Hola, esto es una prueba.");
   exige(true, "la voz funciona recién instalada");
-  await instalar("Kandinsky 6.0 Lite", "kandinsky6-lite-distill");
-  exige(statSync(join(casa, "modelos/audio_vae", BAJAR)).size === 1403, "descarga de internet y verifica lo que faltaba");
+  await instalar("LTX-2.3", "ltx-2.3-destilado");
+  exige(statSync(join(casa, "modelos/voces", BAJAR)).size === 6173, "descarga de internet y verifica lo que faltaba");
   exige(!existsSync(join(casa, "motor/python-servicio")), "usa el Python que trae el instalador");
 
   await rol("button", "Crear").click();

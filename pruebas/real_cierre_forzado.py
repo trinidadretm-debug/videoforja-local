@@ -1,4 +1,4 @@
-"""Prueba larga con la GPU y Kandinsky de verdad (unos 15 min). Usa datos/prueba-fase2, no los trabajos de la persona."""
+"""Prueba larga con la GPU y LTX-2.3 de verdad (unos 15 min). Usa datos/prueba-fase2, no los trabajos de la persona."""
 import json, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -12,7 +12,7 @@ def exige(ok, texto): di("BIEN" if ok else "MAL ", texto); informe[texto] = bool
 def motores(): return [p.pid for p in psutil.process_iter(["cmdline"]) if any("ComfyUI" in x and x.endswith("main.py") for x in p.info["cmdline"] or [])]
 s = Servicio(D, ("-m", "servicio")).abrir()
 def crear(**k):
-    c, t = s.pedir("POST", "/api/trabajos", dict(motor="kandinsky6-lite-distill", **k)); assert c == 201, t; return t["id"]
+    c, t = s.pedir("POST", "/api/trabajos", dict(motor="ltx-2.3-destilado", **k)); assert c == 201, t; return t["id"]
 def paso(id_, indice, minimo, limite=900):
     def ver():
         p = s.pedir("GET", "/api/estado")[1]["progreso"]

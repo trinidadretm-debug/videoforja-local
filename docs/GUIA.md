@@ -27,7 +27,8 @@ Necesitas Windows 10 u 11 de 64 bits. Para generar videos hace falta además una
 
 En **Modelos**, pulsa Instalar, lee los límites de uso y acéptalos. Es lo único que necesita internet.
 
-- **Kandinsky 6.0 Lite** (unos 20 GB) genera los videos con sonido.
+- **LTX-2.3** (unos 41 GB) genera los videos con sonido y habla bien en español. Es el recomendado.
+- **Kandinsky 6.0 Lite** (unos 20 GB) también genera videos con sonido, pero solo habla bien en inglés. No hace falta tener los dos.
 - **Subtítulos y voces** (2 GB) es opcional.
 
 Puedes detener la descarga o apagar el equipo: al pulsar Instalar otra vez, continúa donde se quedó.
@@ -48,7 +49,7 @@ Pulsa **Ya los tengo descargados**, acepta los límites y elige la carpeta donde
 
 ## 3. Crear un video
 
-1. En **Crear**, escribe qué se ve y qué se oye. En inglés, el modelo sigue mejor la descripción.
+1. En **Crear**, escribe qué se ve y qué se oye. Con Kandinsky, mejor en inglés.
 2. Elige duración, formato y calidad. Empieza con «Rápida».
 3. Pulsa **Generar video** o Ctrl + Entrar.
 
@@ -61,12 +62,12 @@ Ejemplo:
 | Qué se ve | `A red vintage tram moves slowly through a rainy city street at night, neon reflections on the wet pavement. Realistic, cinematic.` |
 | Qué se oye | `Rain, tram wheels rumbling on rails, a tram bell.` |
 
-- Si alguien habla, escribe sus palabras exactas en **Qué dicen**, en inglés: por ejemplo, `Hello! This apple is really good.` Si solo pones «habla en inglés», el modelo se inventa las palabras y a veces el idioma.
+- Si alguien habla, escribe sus palabras exactas en **Qué dicen**: por ejemplo, `¡Hola! Esta manzana está muy rica.` Si no las pones, el modelo se las inventa y a veces cambia de idioma.
 - Caben unas 13 palabras por cada 5 s. En videos más largos, escribe al menos una frase por cada clip de 5 s: donde falten, el modelo se inventa las palabras.
-- **Para que hablen en español:** este modelo suele deformar las palabras. Silencia el clip en el editor y [añade una voz](#6-añadir-una-voz). Los labios no irán sincronizados.
+- **En español** se pide un acento latino neutro. Con Kandinsky escribe las palabras en inglés, porque en español las deforma; o silencia el clip en el editor y [añade una voz](#6-añadir-una-voz). Los labios no irán sincronizados.
 - Para partir de una foto, pulsa «Desde imagen».
 - Un video de más de 5 s se hace en varios clips que se unen solos. Si uno no te gusta, elígelo y pulsa «Regenerar este clip».
-- En una RTX 3070 Ti de 8 GB, un clip de 5 s tardó entre 2 min 25 s y 4 min 38 s.
+- En una RTX 3070 Ti de 8 GB, un clip de 5 s tardó entre 1 min 29 s y 2 min 2 s con LTX-2.3, y entre 2 min 25 s y 4 min 38 s con Kandinsky.
 
 ## 4. Unir varios videos
 
@@ -145,6 +146,7 @@ Hay más casos en la [solución de problemas](../README.md#solución-de-problema
 
 ## Antes de publicar un video
 
+- Con LTX-2.3 se permite el uso comercial a personas y empresas que ingresen menos de 10 millones de dólares al año.
 - Los videos hechos con Kandinsky son **solo para uso no comercial**, y la licencia de una de sus piezas excluye la Unión Europea, el Reino Unido y Corea del Sur.
 - Si usas una voz Sharvard, cita: «Corpus Sharvard (Aubanel, García Lecumberri y Cooke, 2014), CC BY 3.0».
 - Unir y editar tus propios videos no tiene estos límites.

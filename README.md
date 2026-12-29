@@ -2,7 +2,7 @@
 
 # VideoForja Local
 
-Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.1.3.
+Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en Windows y no sube nada a internet. Versión 1.2.0.
 
 **[Descargar el instalador](../../releases/latest)** · **[Guía de uso con capturas](docs/GUIA.md)**
 
@@ -12,7 +12,7 @@ Genera videos con sonido en tu propio equipo, los une y los edita. Funciona en W
 |---|---|
 | ![El editor](manual/imagenes/editor.webp) | ![Subtítulos creados a partir de la voz](manual/imagenes/subtitulos.webp) |
 
-> Los videos generados con Kandinsky son solo para uso no comercial, y la licencia de una de sus piezas excluye la Unión Europea, el Reino Unido y Corea del Sur. Detalles en [Licencias](#licencias).
+> LTX-2.3 permite el uso comercial a quien ingrese menos de 10 millones de dólares al año. Los videos generados con Kandinsky son solo para uso no comercial, y la licencia de una de sus piezas excluye la Unión Europea, el Reino Unido y Corea del Sur. Detalles en [Licencias](#licencias).
 
 El resto de este documento es para quien compila o revisa el proyecto.
 
@@ -22,8 +22,8 @@ Descarga el instalador desde [Releases](../../releases/latest) y ábrelo. Trae P
 Los modelos se descargan después, desde la pantalla Modelos.
 
 - Windows 10 u 11 de 64 bits. En Windows 10 puede hacer falta 7-Zip para instalar el motor de video.
-- Para generar: GPU NVIDIA con 8 GB de VRAM, 48 GB de RAM (no se ha probado con menos) y unos 45 GB libres. Otras marcas no se han probado. Unir y editar funciona sin GPU.
-- El instalador no está firmado: Windows avisa al abrirlo. Su SHA-256 está en el `.sha256.txt` que lo acompaña.
+- Para generar: GPU NVIDIA con 8 GB de VRAM, 48 GB de RAM (no se ha probado con menos) y unos 60 GB libres. Otras marcas no se han probado. Unir y editar funciona sin GPU.
+- El instalador no está firmado: Windows avisa al abrirlo. Su SHA-256 está en la página de cada versión.
 - Todo queda en la carpeta elegida, y los videos y proyectos en `datos`. Actualizar los conserva. Desinstalar también, y pregunta antes de borrar los modelos.
 
 ## Compilar
@@ -31,14 +31,16 @@ Los modelos se descargan después, desde la pantalla Modelos.
 Hace falta Git, el Python 3.12 de python.org, Node 22.12 o posterior, Rust estable y las herramientas de C++ de Visual Studio.
 
 ```powershell
-py -3.12 fase1/descargar.py
+py -3.12 fase1/descargar.py manifiestos/ltx23.json
 ```
 
 ```powershell
-py -3.12 fase1/instalar.py
+py -3.12 fase1/instalar.py ltx23
 ```
 
-La descarga ocupa 20,4 GB. Si se corta, repite la orden: sigue donde iba y verifica el SHA-256 de cada archivo.
+La descarga ocupa 41 GB. Para Kandinsky (20,4 GB), las mismas órdenes sin `manifiestos/ltx23.json` ni `ltx23`; compilar el instalador necesita su nodo, que instala la segunda.
+
+Si se corta, repite la orden: sigue donde iba y verifica el SHA-256 de cada archivo.
 
 Los subtítulos automáticos y las voces son opcionales y ocupan 2 GB. Se instalan desde Modelos, o con estas órdenes:
 
@@ -199,14 +201,28 @@ Sirve para diagnosticar el motor. Cierra antes el servicio.
 motor/python-servicio/Scripts/python.exe fase1/generar.py --ve "A lighthouse at sunset" --oye "Waves and seagulls"
 ```
 
-Opciones: `--imagen` (imagen inicial), `--ancho`, `--alto` (múltiplos de 16), `--fotogramas` (4n+1), `--semilla` y `--nombre`.
+Opciones: `--motor` (`ltx23` o `kandinsky6`), `--imagen` (imagen inicial), `--ancho`, `--alto` (múltiplos de 32), `--fotogramas` (8n+1), `--semilla` y `--nombre`.
 El video queda en `datos/clips`; los tiempos, la memoria y la verificación se muestran al terminar.
-Para que un personaje hable, escribe la frase dentro de `--ve` como `<S>Hello<E>`.
+Para que un personaje hable, usa `--dice`.
 
-Para que alguien hable, el modelo necesita las palabras exactas (campo «Qué dicen»). En inglés las dijo exactas en dos de dos pruebas; en español deformó alguna en cuatro de cuatro. Sin ellas se las inventa, aunque se le pida silencio.
-Escribe las descripciones en inglés: en la única comparación hecha, en español el modelo siguió peor la escena.
+Para que alguien hable, el modelo necesita las palabras exactas (campo «Qué dicen»); sin ellas se las puede inventar.
+LTX-2.3 las dijo exactas en español en todas las pruebas (13 clips), con Whisper como oyente. Kandinsky, en inglés, en dos de dos; en español deformó alguna en cuatro de cuatro, y sigue mejor las descripciones en inglés.
 
-### Mediciones en RTX 3070 Ti de 8 GB (27/12/2026, 5 s, 10 pasos)
+### Mediciones en RTX 3070 Ti de 8 GB (5 s)
+
+LTX-2.3, 8 pasos, 28/12/2026. Una medición por fila:
+
+| Tamaño | Tiempo | VRAM máxima del equipo | RAM máxima del equipo |
+|---|---|---|---|
+| 576 x 576 | 1 min 38 s | 7739 MiB | 28,5 GiB |
+| 768 x 448 | 1 min 29 s | 7763 MiB | 30,1 GiB |
+| 768 x 448, desde una imagen | 1 min 39 s | 7679 MiB | 31,0 GiB |
+| 736 x 736 (alta) | 2 min 2 s | 7628 MiB | 29,4 GiB |
+| 960 x 544 (alta) | 1 min 56 s | 7717 MiB | 31,0 GiB |
+
+El motor tardó además de 21 a 25 s en arrancar. ComfyUI se abre con `--disable-pinned-memory`: sin esa opción ganaba hasta 21 s por clip, pero usaba 46 GiB de RAM, y una de ocho veces Windows no pudo leer el modelo (error 1450).
+
+Kandinsky, 10 pasos, 27/12/2026:
 
 | Tamaño | Tiempo | VRAM máxima del equipo | RAM máxima del equipo |
 |---|---|---|---|
@@ -259,7 +275,7 @@ node app/pruebas-ventana/voz.mjs
 `pruebas/real_instalador.py` instala, actualiza y desinstala de verdad en una carpeta temporal, en un minuto:
 
 ```powershell
-py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.1.3 instalador.exe"
+py -3.12 pruebas/real_instalador.py "instalador/salida/VideoForja Local 1.2.0 instalador.exe"
 ```
 
 `app/pruebas-ventana/asistente.ps1` recorre las ventanas del instalador o del desinstalador como una persona, y `app/pruebas-ventana/manual.mjs` revisa el manual.
@@ -279,15 +295,18 @@ y necesita que `datos/prueba-fase2` no exista. Antes, cierra los programas que u
 motor/python-servicio/Scripts/python.exe pruebas/real_cierre_forzado.py
 ```
 
-### Qué se probó en la versión 1.1.3
+### Qué se probó en la versión 1.2.0
 
-En Windows 11, con RTX 3070 Ti de 8 GB, Ryzen 7 PRO 3700 y 48 GB de RAM (27/12/2026):
+En Windows 11, con RTX 3070 Ti de 8 GB, Ryzen 7 PRO 3700 y 48 GB de RAM (27 y 28/12/2026):
 
-- 127 pruebas del servicio, 45 de las pantallas, 2 de la parte en Rust y las de ventana: aplicación 39, unir 21, editor 33, voz 22, editor con clips reales 5.
-- Que hablen con las palabras indicadas (`pruebas/real_habla.py`, con Whisper como oyente): un video de dos clips en inglés, exacto. No se ha probado con varias personas hablando.
-- El instalador, con sus ventanas y en silencio: instalar en una carpeta con espacios y ñ, actualizar con la aplicación abierta, reparar, instalar una versión anterior, desinstalar conservando o borrando los modelos.
+- 128 pruebas del servicio, 46 de las pantallas, 2 de la parte en Rust y las de ventana: aplicación 39, unir 21, editor 33, voz 21 de 22, editor con clips reales 5.
+  La de voz que falla compara la bajada de la música en la vista previa y en el archivo: se pasó por 0,005 del margen. Un corte simulado depende de los tiempos y falló una vez con el equipo cargado; a solas pasó dos de dos.
+- LTX-2.3 con cierre a la fuerza, cancelación y muerte del motor a mitad de un clip (`pruebas/real_corta.py`), y un video pedido desde la ventana. Su descarga se hizo con `fase1/descargar.py`; con el botón Instalar no se ha probado desde cero.
+- Una instalación en uso, actualizada de la 1.1.3 a la 1.2.0, con LTX-2.3 añadido desde otro disco con «Ya los tengo descargados» y un clip generado.
+- Que hablen con las palabras indicadas (`pruebas/real_habla.py`, con Whisper como oyente): dos clips en español con LTX-2.3 y dos en inglés con Kandinsky, exactos. El acento no se puede medir así. No se ha probado con varias personas hablando.
+- Con la 1.1, no repetido en la 1.2.0: el instalador, con sus ventanas y en silencio: instalar en una carpeta con espacios y ñ, actualizar con la aplicación abierta, reparar, instalar una versión anterior, desinstalar conservando o borrando los modelos.
   El asistente se rehízo en la 1.1.2: sus ventanas se recorrieron con un instalador de prueba sin los archivos grandes, no con el definitivo.
-- La aplicación instalada, sin usar el Python, Git ni FFmpeg del equipo: instalar los modelos, cortar y continuar, generar, exportar, mover la carpeta y cierre a la fuerza.
+- Con la 1.1 y Kandinsky, no repetido: la aplicación instalada, sin usar el Python, Git ni FFmpeg del equipo: instalar los modelos, cortar y continuar, generar, exportar, mover la carpeta y cierre a la fuerza.
   Para no descargar otra vez 20 GB se enlazaron los archivos ya descargados; solo uno pequeño bajó de internet.
 
 Auditoría del código y de las dependencias (27/12/2026). Se corrigió:
@@ -335,11 +354,13 @@ Sin probar:
 
 El código de VideoForja Local usa la [licencia MIT](LICENSE). Los modelos, las voces y los programas de otros conservan la suya: la MIT no cambia sus límites, como el uso no comercial de los videos hechos con Kandinsky.
 
-El origen, la versión y el hash de cada archivo están en `manifiestos/fase1.json` y `manifiestos/voz.json`.
+El origen, la versión y el hash de cada archivo están en `manifiestos/ltx23.json`, `manifiestos/fase1.json` y `manifiestos/voz.json`.
 La carpeta `licencias` de la aplicación instalada lleva los textos completos de lo que se distribuye y dónde está el código de FFmpeg.
 
 | Componente | Licencia |
 |---|---|
+| LTX-2.3 destilado, de Lightricks | LTX-2 Community: gratis, también para uso comercial, **si se ingresan menos de 10 millones de dólares al año** |
+| Gemma 3 12B, de Google (lee el texto para LTX-2.3) | Gemma Terms of Use, con una lista de usos prohibidos |
 | Kandinsky 6.0 Lite destilado, nodos `kandinsky6` | MIT |
 | VAE de audio de MMAudio (`v1-44.pth`) | **CC BY-NC 4.0: solo uso no comercial** |
 | VAE de video HunyuanVideo | Tencent Hunyuan Community: **excluye la UE, el Reino Unido y Corea del Sur** |

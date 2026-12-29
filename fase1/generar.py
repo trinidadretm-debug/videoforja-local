@@ -20,12 +20,13 @@ from servicio.medios.archivos import guardar, importar_imagen  # noqa: E402
 from servicio.medios.verificar import comprobar_clip  # noqa: E402
 from servicio.motores.base import Peticion  # noqa: E402
 from servicio.motores.kandinsky6 import Kandinsky6  # noqa: E402
+from servicio.motores.ltx23 import Ltx23  # noqa: E402
 from servicio.rutas import Datos  # noqa: E402
 
 
 async def generar(a: argparse.Namespace) -> int:
     datos = Datos()
-    motor = Kandinsky6(datos.registros)
+    motor = (Ltx23 if a.motor == "ltx23" else Kandinsky6)(datos.registros)
     monitor = Monitor(detectar(), lambda _: None)
     if faltas := motor.check_requirements(monitor.equipo):
         raise ErrorUsuario(**faltas[0])
@@ -62,6 +63,7 @@ async def generar(a: argparse.Namespace) -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(description="Genera y mide un clip con sonido.")
+    p.add_argument("--motor", choices=("ltx23", "kandinsky6"), default="ltx23")
     p.add_argument("--ve", required=True, help="Qué se ve")
     p.add_argument("--oye", default="", help="Qué se oye")
     p.add_argument("--dice", default="", help="Palabras exactas que se dicen, en su idioma")
@@ -72,8 +74,9 @@ def main() -> int:
     p.add_argument("--semilla", type=int, default=random.randrange(2**32))
     p.add_argument("--nombre", default="clip")
     a = p.parse_args()
-    if a.ancho % 16 or a.alto % 16 or (a.fotogramas - 1) % 4:
-        p.error("El ancho y el alto deben ser múltiplos de 16, y los fotogramas de la forma 4n+1.")
+    m, f = (32, 8) if a.motor == "ltx23" else (16, 4)
+    if a.ancho % m or a.alto % m or (a.fotogramas - 1) % f:
+        p.error(f"El ancho y el alto deben ser múltiplos de {m}, y los fotogramas de la forma {f}n+1.")
     if not re.fullmatch(r"[\w-]{1,60}", a.nombre):
         p.error("El nombre solo admite letras, números, guiones y guion bajo.")
     atar_procesos_hijos()

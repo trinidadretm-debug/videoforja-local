@@ -29,7 +29,7 @@ export function Modelos() {
       {motores.filter(pasa).map((m) => (
         <Tarjeta
           key={m.id} ficha={m} alTerminar="Ya puedes generar videos."
-          sobre={`Clips de ${Math.round(m.segundos_por_clip)} s ${m.con_sonido ? "con sonido" : "sin sonido"}, desde texto${m.con_imagen_inicial ? " o desde una imagen" : ""}.`}
+          sobre={`Clips de ${Math.round(m.segundos_por_clip)} s ${m.con_sonido ? "con sonido" : "sin sonido"}, desde texto${m.con_imagen_inicial ? " o desde una imagen" : ""}.${m.con_sonido ? (m.habla_espanol ? " Habla bien en español." : " Solo habla bien en inglés.") : ""}`}
         >
           <Mediciones motor={m} listo={!m.faltas.length} />
         </Tarjeta>

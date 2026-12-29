@@ -317,7 +317,7 @@ def crear_app(datos: Datos, motores: list[VideoEngine], token: str, apagar: Call
 
     @r.get("/motores")
     async def _motores():
-        return [dict(id=m.id, nombre=m.nombre, con_sonido=m.con_sonido, con_imagen_inicial=m.con_imagen_inicial, fps=m.fps,
+        return [dict(id=m.id, nombre=m.nombre, con_sonido=m.con_sonido, con_imagen_inicial=m.con_imagen_inicial, habla_espanol=m.habla_espanol, fps=m.fps,
                      segundos_por_clip=round(m.fotogramas_por_clip / m.fps, 3), licencias=m.licencias(), limites=m.limites(),
                      por_descargar=por_descargar(m.archivos(), m.raiz),
                      tamanos=[dict(formato=f, calidad=c, ancho=w, alto=h) for (f, c), (w, h) in m.tamanos.items()],

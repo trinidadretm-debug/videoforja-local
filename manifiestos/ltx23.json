@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "nodos": [],
+  "archivos": [
+    {
+      "nombre": "FFmpeg 9.1 GPL",
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-26-12-40/ffmpeg-n9.1-63-g97bfcd7fe3-win64-gpl-9.1.zip",
+      "destino": "motor/descargas/ffmpeg.zip",
+      "bytes": 205920010,
+      "sha256": "7e1ea55ff8ced00c428392bc59fd25b3cfa75758f71a9dcc957048afdb986415",
+      "licencia": "GPL-3.0"
+    },
+    {
+      "nombre": "ComfyUI portable 0.50.0",
+      "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.50.0/ComfyUI_windows_portable_nvidia.7z",
+      "destino": "motor/descargas/comfyui.7z",
+      "bytes": 1970315900,
+      "sha256": "ee186ed7678eba4ce4afde6c1d4c0ff8eff708043fa7bf926c2bdb28e7b59f1d",
+      "licencia": "GPL-3.0"
+    },
+    {
+      "nombre": "LTX-2.3 22B destilado fp8",
+      "url": "https://huggingface.co/Lightricks/LTX-2.3-fp8/resolve/91eda216f820e5ecb3d17dc9fe3b7cdaf56b587d/ltx-2.3-22b-distilled-fp8.safetensors",
+      "destino": "modelos/checkpoints/ltx-2.3-22b-distilled-fp8.safetensors",
+      "bytes": 29531884062,
+      "sha256": "d9646b6f2d5c42d337b23671634c43bfeece6989644f51b4a3aa088465ccd3b2",
+      "licencia": "LTX-2 Community: gratis si se ingresan menos de 10 millones de dólares al año"
+    },
+    {
+      "nombre": "Gemma 3 12B, codificador de texto",
+      "url": "https://huggingface.co/Comfy-Org/ltx-2/resolve/ccde4ba417d7900669fd56dd292a883cee11ff37/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors",
+      "destino": "modelos/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors",
+      "bytes": 9447702218,
+      "sha256": "aaca463d11e6d8d2a4bdb0d6299214c15ef78a3f73e0ef8113d5a9d0219b3f6d",
+      "licencia": "Gemma Terms of Use"
+    }
+  ]
+}

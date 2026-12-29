@@ -4,6 +4,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from servicio.equipo import detectar
 from servicio.motores.base import Peticion
 from servicio.motores.comfy import FALTA_VRAM
+from servicio.motores import ltx23
 from servicio.motores.kandinsky6 import Kandinsky6, flujo
 
 P = Peticion("a", "b", 768, 512, 121, 1)
@@ -27,6 +28,20 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(positivo(""), dict(clip=["clip", 0], video_caption=P.ve, audio_caption=P.oye))
         self.assertIn("says: <S>Hello!<E>", positivo("Hello!")["video_caption"]); self.assertIn("voice", positivo("Hello!")["audio_caption"])
         self.assertIn("dice en español: <S>¡Hola!<E>", positivo("¡Hola!")["video_caption"]); self.assertEqual(Kandinsky6(Path(".")).ajustar(replace(P, dice="a"), 2)[0].dice, "a")
+    def test_ltx(self):
+        from dataclasses import replace
+        m = ltx23.Ltx23(Path("."))
+        for imagen in (None, "x.png"):
+            f = ltx23.flujo(P, 256, "x", imagen)
+            for n in f.values():
+                for v in n["inputs"].values():
+                    if isinstance(v, list): self.assertIn(v[0], f)
+            self.assertEqual(f["juntos"]["inputs"]["video_latent"], ["con_foto" if imagen else "vacio", 0])
+        self.assertEqual(ltx23.texto(P), "a Sounds: b"); self.assertIn('Spanish with a neutral Mexican accent, saying: "¡Hola, tú!"', ltx23.texto(replace(P, dice='¡Hola, "tú"!')))
+        self.assertNotIn("Spanish", ltx23.texto(replace(P, dice="Hello!"))); self.assertEqual((m.fotogramas_por_clip - 1) % 8, 0)
+        for a, b in m.tamanos.values():
+            q = m.ajustar(replace(P, ancho=a, alto=b), 2)[0]; self.assertEqual((a % 32, b % 32, q.ancho % 32, q.alto % 32), (0, 0, 0, 0))
+        self.assertTrue(all(len(a["sha256"]) == 64 and a["url"].startswith("https://") for a in m.archivos()))
     def test_reparto_entre_clips(self):
         from servicio.habla import repartir
         self.assertEqual(repartir("", 3), ["", "", ""]); self.assertEqual(repartir("a <E>b", 1), ["a Eb"])

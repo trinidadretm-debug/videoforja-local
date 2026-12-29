@@ -31,6 +31,13 @@ async function abrir(estado: EstadoServicio = estadoBase(), motores?: Motor[]) {
 const boton = (name: string | RegExp) => screen.getByRole("button", { name });
 const pedido = (s: { pedidos: { metodo: string; ruta: string; cuerpo: any }[] }, ruta: string) => s.pedidos.find((x) => x.metodo === "POST" && x.ruta === ruta);
 
+test("con un modelo que habla español no avisa del idioma", async () => {
+  const s = await abrir(undefined, [{ ...motor, habla_espanol: true }]);
+  await s.u.type(screen.getByRole("textbox", { name: /Qué dicen/ }), "Hola, qué tal");
+  expect(screen.queryByText(/solo habla bien en inglés/)).toBeNull();
+  expect(screen.getByText(/en español o en inglés/)).toBeTruthy();
+});
+
 test("genera un video con los ajustes elegidos y conserva el borrador", async () => {
   const s = await abrir();
   s.respuestas["POST /trabajos"] = () => trabajo(1, "en_cola", 0, 3);

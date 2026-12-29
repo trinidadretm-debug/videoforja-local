@@ -18,16 +18,17 @@ import uvicorn
 from .api import crear_app
 from .equipo import atar_procesos_hijos
 from .motores.base import VideoEngine
+from .motores.con_comfy import limpiar_restos
 from .motores.kandinsky6 import Kandinsky6
+from .motores.ltx23 import Ltx23
 from .rutas import Datos, reparar_mudanza
 
 log = logging.getLogger("videoforja")
 
 
 def motores_reales(datos: Datos) -> list[VideoEngine]:
-    kandinsky = Kandinsky6(datos.registros)
-    kandinsky.limpiar_restos()
-    return [kandinsky]
+    limpiar_restos()
+    return [Ltx23(datos.registros), Kandinsky6(datos.registros)]
 
 
 def principal(crear_motores: Callable[[Datos], list[VideoEngine]] = motores_reales,

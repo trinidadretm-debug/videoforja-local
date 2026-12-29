@@ -105,6 +105,9 @@ class Trabajador:
             motor = self.motores.get(t["motor"])
             if not motor:
                 raise ErrorUsuario("El modelo de este trabajo ya no está disponible.", "Crea el trabajo con otro modelo.")
+            for otro in self.motores.values():  # dos modelos abiertos no caben en la VRAM
+                if otro is not motor and otro.abierto():
+                    await otro.unload()
             for clip in [c for c in t["clips"] if c["estado"] == "pendiente"]:
                 if self.pausada:
                     self.almacen.poner_estado(id_, "en_cola")

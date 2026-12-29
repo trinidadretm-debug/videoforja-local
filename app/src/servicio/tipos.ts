@@ -236,6 +236,7 @@ export interface FichaVoz extends Ficha {
 export interface Motor extends Ficha {
   con_sonido: boolean;
   con_imagen_inicial: boolean;
+  habla_espanol: boolean;
   segundos_por_clip: number;
   fps: number;
   tamanos: { formato: Formato; calidad: Calidad; ancho: number; alto: number }[];

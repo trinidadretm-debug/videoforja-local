@@ -119,7 +119,7 @@ export function Formulario({ visible, irAModelos, alCrear }: { visible: boolean;
         />
         <TextoError id="ve-error" texto={errores.ve} />
         <span id="ve-ayuda" className="text-sm font-normal text-suave">
-          Puedes escribir en español, pero en inglés este modelo sigue mejor la descripción.
+          {motor?.habla_espanol ? "Describe una sola escena: quién aparece, qué hace, la luz y la cámara." : "Puedes escribir en español, pero en inglés este modelo sigue mejor la descripción."}
         </span>
       </label>
       {motor?.con_sonido !== false && (
@@ -209,21 +209,22 @@ function Dialogo({ b, motor, cambiar }: { b: Borrador; motor?: Motor; cambiar: (
   const clips = motor ? clipsPara(motor, b.duracion) : 1;
   const caben = PALABRAS_POR_CLIP * clips;
   const frases = b.dice.split(/(?<=[.!?…])\s+|\n/).filter((x) => x.trim()).reduce((n, x) => n + Math.ceil(x.trim().split(/\s+/).length / PALABRAS_POR_CLIP), 0);
-  const otroIdioma = NO_INGLES.test(b.dice);
+  const espanol = !!motor?.habla_espanol;
+  const otroIdioma = !espanol && NO_INGLES.test(b.dice);
   const falta = !palabras && !b.ve.includes("<S>") && HABLAR.test(`${b.ve} ${b.oye}`);
   return (
     <label className="flex flex-col gap-2 font-semibold">
       Qué dicen
       <textarea
         rows={2} maxLength={2000} className="campo resize-y" value={b.dice} aria-describedby="dice-ayuda dice-aviso"
-        placeholder="Hello! This apple is really good." onChange={(e) => cambiar(e.target.value)}
+        placeholder={espanol ? "¡Hola! Esta manzana está muy rica." : "Hello! This apple is really good."} onChange={(e) => cambiar(e.target.value)}
       />
       <span id="dice-ayuda" className="text-sm font-normal text-suave">
-        Las palabras exactas, en inglés. En {b.duracion} s caben unas {caben}.{clips > 1 && ` Se reparten entre los ${clips} clips; con ${clips} líneas, cada una va a su clip.`}
+        Las palabras exactas, en {espanol ? "español o en inglés" : "inglés"}. En {b.duracion} s caben unas {caben}.{clips > 1 && ` Se reparten entre los ${clips} clips; con ${clips} líneas, cada una va a su clip.`}
       </span>
       <span id="dice-aviso" role="status" className="text-sm font-normal text-ambar empty:hidden">
         {falta
-          ? "Parece que alguien habla. Escribe aquí sus palabras en inglés: si no, el modelo se las inventa y puede usar otro idioma."
+          ? `Parece que alguien habla. Escribe aquí sus palabras${espanol ? "" : " en inglés"}: si no, el modelo se las inventa y puede usar otro idioma.`
           : otroIdioma
             ? "Este modelo solo habla bien en inglés; en otros idiomas suele deformar las palabras. Para español, deja esto vacío y, en el editor, silencia el clip y añade la voz desde el panel Voz."
           : palabras > caben

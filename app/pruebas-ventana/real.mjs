@@ -31,10 +31,11 @@ const contar = (t) => {
 
 async function pedirTrabajos() {
   await rol("button", "Modelos", true).click();
-  await v.pag.getByText("Instalado", { exact: true }).waitFor();
-  await rol("button", "Medir Alta, 16:9").click();
-  await rol("button", "Medir Alta, 9:16").click();
-  exige(true, "Kandinsky aparece instalado y se piden dos mediciones en calidad alta");
+  const tarjeta = v.pag.getByRole("article", { name: "LTX-2.3" });
+  await tarjeta.getByText("Instalado", { exact: true }).waitFor();
+  await tarjeta.getByRole("button", { name: "Medir Alta, 16:9" }).click();
+  await tarjeta.getByRole("button", { name: "Medir Alta, 9:16" }).click();
+  exige(true, "LTX-2.3 aparece instalado y se piden dos mediciones en calidad alta");
   await rol("button", "Crear", true).click();
 
   await v.pag.getByText("Desde imagen", { exact: true }).click();
@@ -54,7 +55,7 @@ try {
     await rol("button", "Continuar", true).click();
     exige(true, "ofrece continuar los trabajos que quedaron a medias");
   } else await pedirTrabajos();
-  await v.pag.getByText(/Generando, paso [3-9] de 10/).waitFor({ timeout: 300000 });
+  await v.pag.getByText(/Generando, paso [3-9] de 8/).waitFor({ timeout: 300000 });
   await foto("generando");
   exige(true, "se ve el paso real del modelo");
   contar(await terminar(0));

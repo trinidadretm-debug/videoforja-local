@@ -37,6 +37,8 @@ class VideoEngine(ABC):
     vram_libre_mib: int = 0  # con menos VRAM libre al empezar, se avisa de que irá lento
     con_sonido: bool
     con_imagen_inicial: bool
+    habla_espanol: bool = False  # si dice bien, en español, las palabras que se le dan
+    multiplo: int = 16  # el ancho y el alto tienen que ser múltiplos de este número
     raiz: Path = RAIZ  # de donde cuelgan los destinos de `archivos`
     tamanos: dict[tuple[str, str], tuple[int, int]]  # (formato, calidad) -> (ancho, alto)
 
@@ -82,6 +84,6 @@ class VideoEngine(ABC):
             return p, None
         if nivel == 1:
             return p, "Faltó VRAM: se pasó más parte del modelo a la RAM."
-        ancho, alto = (max(256, int(n * 0.75) // 16 * 16) for n in (p.ancho, p.alto))
+        ancho, alto = (max(256, int(n * 0.75) // self.multiplo * self.multiplo) for n in (p.ancho, p.alto))
         return (replace(p, ancho=ancho, alto=alto),
                 f"Faltó VRAM otra vez: se bajó la resolución a {ancho} x {alto}.")

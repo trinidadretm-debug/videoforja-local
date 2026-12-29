@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import type { EstadoServicio, Evento, Motor, Trabajo } from "../servicio/tipos";
 
 export const motor: Motor = {
-  id: "k", nombre: "Kandinsky", con_sonido: true, con_imagen_inicial: true, segundos_por_clip: 5.042, fps: 24, faltas: [], por_descargar: 6.4e9, limites: ["Solo uso no comercial."],
+  id: "k", nombre: "Kandinsky", con_sonido: true, con_imagen_inicial: true, habla_espanol: false, segundos_por_clip: 5.042, fps: 24, faltas: [], por_descargar: 6.4e9, limites: ["Solo uso no comercial."],
   licencias: [{ nombre: "Pesos", licencia: "MIT", bytes: 6.4e9, origen: "huggingface.co/x" }],
   tamanos: (["16:9", "9:16", "1:1"] as const).flatMap((formato) => [
     { formato, calidad: "rapida" as const, ancho: 768, alto: 432 },

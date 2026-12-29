@@ -64,8 +64,8 @@ class Aprovechar(unittest.TestCase):
 class Avisos(unittest.TestCase):
     """Con los modelos ya en su sitio, el aviso dice que solo faltan los programas."""
     def causa(self, modelos):
-        from servicio.motores import instalador, kandinsky6 as k
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(instalador, "modelos_completos", return_value=modelos), mock.patch.object(k, "COMFY", Path(d)), mock.patch.object(k, "BASE_COMFY", Path(d)):
+        from servicio.motores import con_comfy, instalador, kandinsky6 as k
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(instalador, "modelos_completos", return_value=modelos), mock.patch.object(con_comfy, "COMFY", Path(d)), mock.patch.object(con_comfy, "BASE_COMFY", Path(d)):
             return k.Kandinsky6(Path(d)).check_requirements(dict(marca="NVIDIA", gpu="x", vram_total_mib=8192))[-1]
     def test_faltan_solo_los_programas(self): f = self.causa(True); self.assertIn("Falta instalar ComfyUI", f["causa"]); self.assertTrue(f["instalar"])
     def test_faltan_los_modelos(self): self.assertIn("no está instalado", self.causa(False)["causa"])

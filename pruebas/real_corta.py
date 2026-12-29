@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     estado = lambda: s.pedir("GET", "/api/estado")[1]
     def generando(): s.hasta(lambda: (p := estado()["progreso"]) and p["etapa"] == "Generando" and (p["paso"] or 0) >= 1, 150, 0.5)
     try:
-        t = s.pedir("POST", "/api/trabajos", dict(motor="kandinsky6-lite-distill", ve="A sailboat on a calm lake", formato="1:1", semilla=9))[1]["id"]
+        t = s.pedir("POST", "/api/trabajos", dict(motor="ltx-2.3-destilado", ve="A sailboat on a calm lake", formato="1:1", semilla=9))[1]["id"]
         generando(); s.matar(); time.sleep(2); exige(not motores(), "al matar el servicio se cierra también ComfyUI")
         s.abrir(); exige(s.trabajo(t)["estado"] == "interrumpido" and estado()["recuperacion"]["pendiente"], "al reabrir, el trabajo real espera para continuar")
         s.pedir("POST", "/api/recuperacion", dict(accion="continuar")); generando(); exige(True, "continúa y vuelve a generar")
